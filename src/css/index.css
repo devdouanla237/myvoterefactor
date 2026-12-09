@@ -1,0 +1,354 @@
+/* =========================================
+   CONTENU PRINCIPAL
+========================================= */
+@import url("./base.css");
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 56px;
+  padding: 72px 40px 56px;
+}
+
+/* =========================================
+   SECTION HERO
+========================================= */
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  text-align: center;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.badge svg {
+  width: 16px;
+  height: 16px;
+}
+
+.hero__title {
+  max-width: 860px;
+  font-size: clamp(30px, 4.2vw, 52px);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+
+.hero__text {
+  max-width: 680px;
+  color: var(--muted);
+  font-size: clamp(15px, 1.4vw, 18px);
+  line-height: 1.55;
+}
+
+/* =========================================
+   CARTES DE RÔLES
+========================================= */
+
+.roles {
+  width: 100%;
+  max-width: 1120px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+
+.card {
+  --ac: var(--primary);
+  --ac-soft: var(--primary-soft);
+  --on-ac: var(--on-primary);
+  --hover-shadow: var(--shadow-hover-org);
+  --ring: var(--ring-org);
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 32px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+
+  transition:
+    border-color .15s ease,
+    box-shadow .15s ease,
+    background-color .15s ease,
+    transform .15s ease;
+}
+
+/* Carte électeur */
+
+.card--voter {
+  --ac: var(--accent);
+  --ac-soft: var(--accent-soft);
+  --on-ac: var(--on-accent);
+  --hover-shadow: var(--shadow-hover-voter);
+  --ring: var(--ring-voter);
+}
+
+/* Survol des cartes */
+
+.card:hover {
+  background: var(--hover);
+  border-color: var(--ac);
+  box-shadow: var(--hover-shadow);
+  transform: translateY(-2px);
+}
+
+.card:hover .btn svg {
+  transform: translateX(3px);
+}
+
+/* Focus clavier */
+
+.card:has(.btn:focus-visible) {
+  border-color: var(--ac);
+  box-shadow: var(--ring);
+}
+
+/* =========================================
+   CONTENU DES CARTES
+========================================= */
+
+.card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.card__icon {
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--ac-soft);
+  color: var(--ac);
+}
+
+.card__icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.card__tag {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.card__title {
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+
+.card__text {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* Liste des fonctionnalités */
+
+.card__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card__list li {
+  position: relative;
+  padding-left: 28px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.card__list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 1px;
+  width: 18px;
+  height: 18px;
+  background: var(--ac);
+
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+/* =========================================
+   BOUTONS DES CARTES
+========================================= */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 15px 20px;
+  border-radius: var(--radius-btn);
+  background: var(--ac);
+  color: var(--on-ac);
+  font-size: 16px;
+  font-weight: 600;
+  transition: filter .15s ease;
+}
+
+.btn:hover {
+  filter: brightness(1.08);
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+.btn svg {
+  width: 20px;
+  height: 20px;
+  transition: transform .15s ease;
+}
+
+/* =========================================
+   SECTION GARANTIES
+========================================= */
+
+.guarantees {
+  width: 100%;
+  max-width: 1120px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+}
+
+.guarantee {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.guarantee__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.guarantee__icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.guarantee h3 {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.guarantee p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* =========================================
+   RESPONSIVE : MOBILE
+========================================= */
+
+@media (max-width: 760px) {
+
+  /* Contenu principal */
+
+  .main {
+    gap: 32px;
+    padding: 32px 16px;
+  }
+
+  /* Hero */
+
+  .hero {
+    gap: 14px;
+  }
+
+  .badge {
+    font-size: 12px;
+    padding: 8px 12px;
+  }
+
+  /* Cartes */
+
+  .roles {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .card {
+    padding: 24px;
+  }
+
+  .card__title {
+    font-size: 24px;
+  }
+
+  /* Garanties */
+
+  .guarantees {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 20px;
+  }
+}
+
+/* =========================================
+   ACCESSIBILITÉ : ANIMATIONS
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .btn,
+  .btn svg {
+    transition: none !important;
+  }
+
+  .card:hover {
+    transform: none;
+  }
+}
