@@ -1,4 +1,3 @@
-@import url("./global.css");
 
 /* ==========================================================
    P2P-VoteEngine · admin.css (pages organisateur)
@@ -160,78 +159,7 @@ h1 {
   font-size: 16px;
 }
 
-/* ---------- Stepper ---------- */
-.stepper {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
 
-.step {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--muted);
-}
-
-.step.is-current {
-  color: var(--text);
-  font-weight: 600;
-}
-
-.step-dot {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.is-current .step-dot {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: var(--on-primary);
-}
-
-.step-line {
-  width: 48px;
-  height: 2px;
-  background: var(--border);
-}
-
-.stepper-compact {
-  display: none;
-}
-
-.stepper-compact p {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--muted);
-  margin-bottom: 8px;
-}
-
-.bars {
-  display: flex;
-  gap: 6px;
-}
-
-.bars span {
-  flex: 1;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--border);
-}
-
-.bars .is-on {
-  background: var(--primary);
-}
 
 /* ---------- Carte formulaire ---------- */
 .card {

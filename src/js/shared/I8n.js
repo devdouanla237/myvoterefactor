@@ -1,5 +1,51 @@
 export const I18N = {
     fr: {
+        'join-session': {
+            page: {
+                title: 'Rejoindre une session – P2P-VoteEngine'
+            },
+
+            header: {
+                logoAria: 'P2P-VoteEngine, accueil',
+                languageAria: 'Langue',
+                french: 'Français',
+                english: 'Anglais',
+                themeAria: 'Thème',
+                lightTheme: 'Thème clair',
+                darkTheme: 'Thème sombre',
+                changeTheme: 'Changer de thème'
+            },
+
+            step: {
+                aria: 'Progression',
+                1: 'Connexion',
+                2: 'Maillage avec les pairs',
+                3: 'Synchronisation du registre',
+                compact: 'Étape 1 sur 3 · Connexion'
+            },
+
+            title: 'Rejoindre une session',
+            intro: "Saisissez le Session ID communiqué par l'organisateur et votre jeton d'accès.",
+
+            session: {
+                label: 'Session ID',
+                placeholder: 'EX. K7M2Q9XA',
+                hint: '8 caractères exactement, majuscules automatiques'
+            },
+
+            token: {
+                label: "Jeton d'accès",
+                placeholder: 'Collez votre jeton',
+                hint: "Fourni par l'organisateur, à usage unique",
+                show: 'Afficher'
+            },
+
+            actions: {
+                join: 'Rejoindre',
+                retry: 'Réessayer',
+                back: "← Retour à l'accueil"
+            }
+        },
         index: {
             badge: "Sans serveur central · Chiffrement RSA-OAEP",
             title: "Votez en toute confiance, directement entre navigateurs.",
@@ -188,6 +234,53 @@ export const I18N = {
         'result.copied': 'JSON copied to the clipboard.',
         'result.copyError': 'Copy failed: select the text manually.',
 
+
+        'join-session': {
+            page: {
+                title: 'Join a session – P2P-VoteEngine'
+            },
+
+            header: {
+                logoAria: 'P2P-VoteEngine, home',
+                languageAria: 'Language',
+                french: 'French',
+                english: 'English',
+                themeAria: 'Theme',
+                lightTheme: 'Light theme',
+                darkTheme: 'Dark theme',
+                changeTheme: 'Change theme'
+            },
+
+            step: {
+                aria: 'Progress',
+                1: 'Connection',
+                2: 'Peer networking',
+                3: 'Ledger synchronization',
+                compact: 'Step 1 of 3 · Connection'
+            },
+
+            title: 'Join a session',
+            intro: 'Enter the Session ID provided by the organizer and your access token.',
+
+            session: {
+                label: 'Session ID',
+                placeholder: 'E.G. K7M2Q9XA',
+                hint: 'Exactly 8 characters, automatically converted to uppercase'
+            },
+
+            token: {
+                label: 'Access token',
+                placeholder: 'Paste your token',
+                hint: 'Provided by the organizer, for one-time use',
+                show: 'Show'
+            },
+
+            actions: {
+                join: 'Join',
+                retry: 'Retry',
+                back: '← Back to home'
+            }
+        },
 
         index: {
             badge: "No central server · RSA-OAEP encryption",

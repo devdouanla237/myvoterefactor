@@ -14,7 +14,7 @@ p2p-voteengine/
 │   │   ├── admin.html              création du scrutin
 │   │   ├── registre.html           import des jetons
 │   │   ├── mes-sessions.html
-│   │   └── lancement.html          ouverture, clôture, export
+│   │   └── lancement.html          ouverture, clôture,export
 │   ├── voter/
 │   │   ├── join.html
 │   │   ├── salle-attente.html

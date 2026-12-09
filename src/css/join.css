@@ -1,0 +1,440 @@
+@import url("./base.css");
+
+/* =========================================
+   P2P-VoteEngine - JOIN SESSION
+   Styles spécifiques à la page
+========================================= */
+
+/* =========================================
+   EN-TÊTE SPÉCIFIQUE
+========================================= */
+
+.logo {
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.header__actions {
+    gap: 12px;
+}
+
+/* =========================================
+   MISE EN PAGE
+========================================= */
+
+.join {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: 48px 24px;
+}
+
+/* =========================================
+   CARTE PRINCIPALE
+========================================= */
+
+.join-card {
+    width: 100%;
+    max-width: 520px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    padding: 32px;
+
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+
+    box-shadow: var(--shadow-card);
+
+    transition:
+        background .2s ease,
+        border-color .2s ease,
+        box-shadow .2s ease;
+}
+
+.join-card h1 {
+    font-size: 28px;
+    line-height: 1.2;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.join-intro {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.45;
+}
+
+/* =========================================
+   CHAMPS DE FORMULAIRE
+========================================= */
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.field > label {
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Conteneur input */
+
+.input {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    height: 48px;
+    padding: 0 14px;
+
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-btn);
+
+    transition:
+        border-color .15s ease,
+        box-shadow .15s ease,
+        background .15s ease;
+}
+
+/* Input */
+
+.input input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+
+    border: 0;
+    outline: 0;
+
+    background: transparent;
+    color: var(--text);
+
+    font: inherit;
+}
+
+.input input::placeholder {
+    color: var(--placeholder);
+}
+
+/* Session ID */
+
+#sessionId {
+    text-transform: uppercase;
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: .08em;
+}
+
+#sessionId::placeholder {
+    letter-spacing: normal;
+    font-weight: 400;
+}
+
+/* Compteur */
+
+.counter {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Bouton afficher le jeton */
+
+.toggle {
+    padding: 4px 0;
+
+    border: 0;
+    background: none;
+
+    color: var(--primary);
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: opacity .15s ease;
+}
+
+.toggle:hover {
+    opacity: .75;
+}
+
+/* Focus */
+
+.input:focus-within {
+    border-color: var(--primary);
+    box-shadow: var(--ring);
+    padding: 0 13px;
+}
+
+/* Indications */
+
+.hint {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+/* =========================================
+   ERREURS DE CHAMPS
+========================================= */
+
+.field-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+
+    color: var(--error);
+
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.field-error::before,
+.banner .icon {
+    content: "!";
+
+    flex: none;
+
+    display: grid;
+    place-items: center;
+
+    width: 16px;
+    height: 16px;
+
+    border-radius: 50%;
+
+    background: var(--error);
+    color: var(--surface);
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* État erreur */
+
+.field.has-error .input {
+    border-color: var(--error);
+}
+
+.field.has-error .input:focus-within {
+    box-shadow: 0 0 0 3px var(--error-soft);
+}
+
+.field.has-error .counter {
+    color: var(--error);
+}
+
+.field.has-error .hint {
+    display: none;
+}
+
+/* =========================================
+   BANNIÈRE D'ERREUR
+========================================= */
+
+.banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+
+    padding: 12px 14px;
+
+    background: var(--error-soft);
+    border: 1px solid var(--error);
+    border-radius: var(--radius-m);
+
+    color: var(--error);
+
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.banner[hidden] {
+    display: none;
+}
+
+.banner .icon {
+    width: 18px;
+    height: 18px;
+    font-size: 12px;
+}
+
+.banner p {
+    margin: 0;
+}
+
+.banner .retry {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 0;
+
+    border: 0;
+    background: none;
+
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* =========================================
+   BOUTON PRINCIPAL
+========================================= */
+
+.btn-primary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    width: 100%;
+    min-height: 48px;
+    padding: 14px 20px;
+
+    border: 0;
+    border-radius: var(--radius-btn);
+
+    background: var(--primary);
+    color: var(--on-primary);
+
+    font-size: 16px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        filter .15s ease,
+        background .15s ease,
+        transform .15s ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+    filter: brightness(1.08);
+}
+
+.btn-primary:active:not(:disabled) {
+    transform: scale(.99);
+}
+
+.btn-primary:disabled {
+    background: var(--disabled);
+    color: var(--disabled-text);
+    cursor: not-allowed;
+}
+
+/* =========================================
+   ÉTAT CHARGEMENT
+========================================= */
+
+.join-card.is-loading .btn-primary {
+    background: var(--primary);
+    color: var(--on-primary);
+    opacity: .85;
+    cursor: progress;
+}
+
+.join-card.is-loading .input {
+    background: var(--bg);
+}
+
+.join-card.is-loading .input input,
+.join-card.is-loading .toggle {
+    color: var(--disabled-text);
+    pointer-events: none;
+}
+
+/* Spinner */
+
+.spinner {
+    width: 18px;
+    height: 18px;
+
+    border-radius: 50%;
+    border: 2.5px solid currentColor;
+    border-right-color: transparent;
+
+    animation: spin .8s linear infinite;
+}
+
+.spinner[hidden] {
+    display: none;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* =========================================
+   RETOUR ACCUEIL
+========================================= */
+
+.back {
+    align-self: center;
+
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+
+    transition: color .15s ease;
+}
+
+.back:hover {
+    color: var(--primary);
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 760px) {
+    .join {
+        place-items: start center;
+        padding: 24px 16px 32px;
+    }
+
+    .join-card {
+        padding: 20px;
+        border-radius: var(--radius-l);
+    }
+
+    .join-card h1 {
+        font-size: 24px;
+    }
+}
+
+@media (max-width: 380px) {
+    .join {
+        padding: 20px 12px;
+    }
+
+    .join-card {
+        padding: 16px;
+    }
+
+    .join-card h1 {
+        font-size: 22px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spinner {
+        animation-duration: 2s;
+    }
+}

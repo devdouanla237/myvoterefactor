@@ -234,6 +234,80 @@ svg {
 :root[data-theme="light"] .theme-single .icon-sun {
   display: none;
 }
+/* ---------- Stepper ---------- */
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+list-style: none;}
+
+.step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.step.is-current {
+  color: var(--text);
+  font-weight: 600;
+
+}
+
+.step-dot {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.is-current .step-dot {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.step-line {
+  width: 48px;
+  height: 2px;
+  background: var(--border);
+}
+
+.stepper-compact {
+  display: none;
+}
+
+.stepper-compact p {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.bars {
+  display: flex;
+  gap: 6px;
+}
+
+.bars span {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+}
+
+.bars .is-on {
+  background: var(--primary);
+}
+
 
 /* =========================================
    FOOTER
@@ -293,5 +367,100 @@ svg {
     .footer {
         padding: 0 16px 28px;
     }
+}
+@media (max-width: 640px) {
+  .page {
+    padding: 24px 16px 32px;
+  }
+
+  .column {
+    gap: 20px;
+  }
+
+  h1 {
+    font-size: 26px;
+  }
+
+  .lead {
+    font-size: 14px;
+  }
+
+  .stepper {
+    display: none;
+  }
+
+  .stepper-compact {
+    display: block;
+  }
+
+  .card {
+    padding: 20px;
+  }
+
+  .card-fields {
+    gap: 22px;
+  }
+
+  .field--narrow {
+    max-width: none;
+  }
+
+  .row-2 .field--time {
+    flex-basis: 128px;
+  }
+
+  .choice-row {
+    gap: 6px;
+  }
+
+  .grip {
+    width: 18px;
+  }
+
+  .grip .icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .control--weight {
+    flex-basis: 76px;
+  }
+
+  .control {
+    padding: 0 12px;
+  }
+
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .actions .hint,
+  .actions .chip {
+    order: -1;
+  }
+
+  .actions .chip {
+    align-self: flex-start;
+  }
+
+  .actions-buttons {
+    flex-direction: column-reverse;
+    margin-left: 0;
+  }
+
+  .actions-buttons .btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
 }
 
