@@ -1,22 +1,5 @@
+@import url("./base.css");
 
-/* ==========================================================
-   P2P-VoteEngine · admin.css (pages organisateur)
-   L'en-tête (.header, .logo, , .lang, .theme) vient de index.css.
-   ========================================================== */
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: var(--bg);
-  color: var(--text);
-  font: 400 16px/1.5 var(--font);
-  transition: background-color .2s ease, color .2s ease;
-}
-
-/* Doit l'emporter sur les display:flex des composants */
-[hidden] {
-  display: none !important;
-}
 
 button,
 input,
@@ -120,32 +103,6 @@ ol {
   gap: 28px;
 }
 
-.page-head {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.breadcrumb {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.breadcrumb a {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--primary);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.breadcrumb a:hover {
-  text-decoration: underline;
-}
 
 h1 {
   font-size: 34px;

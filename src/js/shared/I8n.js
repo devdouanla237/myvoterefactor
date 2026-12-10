@@ -1,5 +1,8 @@
 export const I18N = {
     fr: {
+        // =========================================
+        // REJOINDRE UNE SESSION
+        // =========================================
         'join-session': {
             page: {
                 title: 'Rejoindre une session – P2P-VoteEngine'
@@ -46,29 +49,60 @@ export const I18N = {
                 back: "← Retour à l'accueil"
             }
         },
+
+        // =========================================
+        // PAGE D'ACCUEIL
+        // =========================================
         index: {
-            badge: "Sans serveur central · Chiffrement RSA-OAEP",
-            title: "Votez en toute confiance, directement entre navigateurs.",
-            text: "Plateforme de vote électronique en temps réel : bulletins chiffrés, un jeton = un seul vote, résultats vérifiables par tous. Aucune base de données centrale.",
-            orgTag: "1 · Gestion du scrutin",
-            orgTitle: "Je suis organisateur",
-            orgText: "Créez un scrutin, chargez les jetons autorisés, générez les clés RSA et pilotez le vote en direct.",
-            orgList: ["Créer le scrutin et ses choix", "Charger le registre des jetons", "Générer les clés et lancer la session"],
-            orgBtn: "Gérer un scrutin",
-            voterTag: "2 · Espace électeur",
-            voterTitle: "Je suis électeur",
-            voterText: "Rejoignez une session avec son Session ID et votre jeton, votez en toute confidentialité et conservez votre reçu.",
-            voterList: ["Saisir le Session ID et votre jeton", "Voter : bulletin chiffré dans votre navigateur", "Recevoir une empreinte de vérification"],
-            voterBtn: "Rejoindre une session",
-            g: [["Anonymat", "Bulletin chiffré en RSA-OAEP avant tout envoi."], ["Vote unique", "Un jeton autorisé = un seul vote."], ["Transparence", "Registre partagé, résultats vérifiables."]],
-            footer: "ISI3195 · Technologies Web et Programmation 1 · Saint Jean Ingénieur",
-            net: { online: "Réseau prêt · 0 pair", offline: "Hors ligne" }.offline,
+            badge: 'Sans serveur central · Chiffrement RSA-OAEP',
+
+            title: 'Votez en toute confiance, directement entre navigateurs.',
+
+            text: 'Plateforme de vote électronique en temps réel : bulletins chiffrés, un jeton = un seul vote, résultats vérifiables par tous. Aucune base de données centrale.',
+
+            orgTag: '1 · Gestion du scrutin',
+            orgTitle: 'Je suis organisateur',
+            orgText: 'Créez un scrutin, chargez les jetons autorisés, générez les clés RSA et pilotez le vote en direct.',
+
+            orgList: [
+                'Créer le scrutin et ses choix',
+                'Charger le registre des jetons',
+                'Générer les clés et lancer la session'
+            ],
+
+            orgBtn: 'Gérer un scrutin',
+
+            voterTag: '2 · Espace électeur',
+            voterTitle: 'Je suis électeur',
+            voterText: 'Rejoignez une session avec son Session ID et votre jeton, votez en toute confidentialité et conservez votre reçu.',
+
+            voterList: [
+                'Saisir le Session ID et votre jeton',
+                'Voter : bulletin chiffré dans votre navigateur',
+                'Recevoir une empreinte de vérification'
+            ],
+
+            voterBtn: 'Rejoindre une session',
+
+            g: [
+                ['Anonymat', 'Bulletin chiffré en RSA-OAEP avant tout envoi.'],
+                ['Vote unique', 'Un jeton autorisé = un seul vote.'],
+                ['Transparence', 'Registre partagé, résultats vérifiables.']
+            ],
+
+            footer: 'ISI3195 · Technologies Web et Programmation 1 · Saint Jean Ingénieur',
+
+            net: {
+                online: 'Réseau prêt · 0 pair',
+                offline: 'Hors ligne'
+            }
         },
+
+        // =========================================
+        // ESPACE ADMINISTRATEUR
+        // =========================================
         admin: {
-            ph: {
-                desc: "Décrivez votre scrutin...",
-                title: "Ex. Élection du délégué de classe",
-            },    // Accessibilité
+            // Accessibilité
             a11y: {
                 skip: 'Aller au contenu'
             },
@@ -99,6 +133,12 @@ export const I18N = {
             title: 'Création du scrutin',
             lead: 'Définissez le scrutin, puis chargez le registre des électeurs autorisés.',
 
+            // Placeholders
+            ph: {
+                desc: 'Décrivez votre scrutin...',
+                title: 'Ex. Élection du délégué de classe'
+            },
+
             // Progression
             step: {
                 aria: 'Progression',
@@ -115,13 +155,8 @@ export const I18N = {
                 type: 'Type de scrutin',
                 max: 'Nombre maximum de choix',
                 date: 'Date de fin',
-                time: 'Heure'
-            },
-
-            // Placeholders
-            ph: {
-                title: 'Ex. Élection du délégué de classe',
-                desc: 'Précisez l’objet du vote pour les électeurs'
+                time: 'Heure',
+                weight: "Poids par défaut d'un électeur"
             },
 
             optional: '(facultatif)',
@@ -130,10 +165,8 @@ export const I18N = {
             type: {
                 single: 'Unique',
                 singleSub: '1 choix',
-
                 multiple: 'Multiple',
                 multipleSub: 'Plusieurs',
-
                 weighted: 'Pondéré',
                 weightedSub: 'Points'
             },
@@ -143,7 +176,13 @@ export const I18N = {
                 single: 'Un seul choix par électeur.',
                 multiple: 'Chaque électeur peut cocher plusieurs choix, dans la limite fixée.',
                 weighted: 'Chaque choix a un poids ; l’électeur répartit ses points.',
-                max: 'Entre 1 et {n}.'
+                max: 'Entre 1 et {n}.',
+                weightDefault: 'Appliqué aux électeurs dont le registre (étape suivante) ne précise pas de poids.',
+                weightedInfo: 'Chaque électeur a un poids (voix, parts…) défini dans le registre : son vote compte autant de fois.'
+            },
+
+            unit: {
+                weight: 'voix'
             },
 
             // Choix du scrutin
@@ -188,6 +227,7 @@ export const I18N = {
                 emptyChoice: 'Remplissez ou supprimez les choix vides.',
                 dupChoice: 'Les choix doivent être différents.',
                 weight: 'Le poids doit être un entier supérieur ou égal à 1.',
+                weightDefault: 'Le poids doit être un nombre entier supérieur ou égal à 1.',
                 max: 'Saisissez un nombre entier entre 1 et {n}.'
             },
 
@@ -195,46 +235,146 @@ export const I18N = {
             toast: {
                 saved: 'Scrutin enregistré. Étape suivante : le registre des électeurs.',
                 saveError: 'Impossible d’enregistrer le brouillon sur cet appareil.',
-                offline: 'Problème de connexion : vérifiez votre Internet puis réessayez.'
+                offline: 'Problème de connexion : vérifiez votre Internet puis réessayez.',
+                photoInvalid: "Le fichier choisi n'est pas une image valide.",
+                photoTooLarge: 'Image trop lourde (200 Ko maximum).'
             },
 
-            // Dialogue
+            // Résultats
+            result: {
+                title: 'Résultat · JSON du scrutin',
+                copy: 'Copier',
+                download: 'Télécharger',
+                copied: 'JSON copié dans le presse-papiers.',
+                copyError: 'Copie impossible : sélectionnez le texte à la main.'
+            },
+
+            // Dialogue de confirmation
+            dlg: {
+                title: 'Abandonner la création ?',
+                text: 'Les informations saisies seront perdues.',
+                stay: 'Continuer la saisie',
+                leave: 'Quitter'
+            }
+        },
+
+        // =========================================
+        // CRÉATION DU SCRUTIN
+        // =========================================
+        'create-scrutin': {
+            page: {
+                title: 'Création du scrutin · P2P-VoteEngine',
+                legend: 'Création du scrutin'
+            },
+
+            header: {
+                logoAria: 'P2P-VoteEngine, accueil',
+                languageAria: 'Langue',
+                french: 'Français',
+                english: 'Anglais',
+                themeAria: 'Thème',
+                lightTheme: 'Thème clair',
+                darkTheme: 'Thème sombre',
+                changeTheme: 'Changer de thème'
+            },
+
+            step: {
+                aria: 'Progression',
+                1: 'Scrutin',
+                2: 'Registre',
+                3: 'Lancement',
+                compact: 'Étape 1 sur 3 · Scrutin'
+            },
+
+            field: {
+                title: 'Titre du scrutin',
+                desc: 'Description',
+                type: 'Type de scrutin',
+                max: 'Nombre maximum de choix',
+                date: 'Date de fin',
+                time: 'Heure',
+                weight: "Poids par défaut d'un électeur"
+            },
+
+            optional: '(facultatif)',
+
+            ph: {
+                title: 'Ex. Élection du délégué de classe',
+                desc: 'Précisez l’objet du vote pour les électeurs',
+                choice: 'Choix {n}'
+            },
+
+            type: {
+                single: 'Unique',
+                singleSub: '1 choix',
+                multiple: 'Multiple',
+                multipleSub: 'Plusieurs',
+                weighted: 'Pondéré',
+                weightedSub: 'Points',
+                hintSingle: 'Un seul choix par électeur.',
+                hintMultiple: 'Chaque électeur peut cocher plusieurs choix, dans la limite fixée.',
+                hintWeighted: 'Chaque choix a un poids ; l’électeur répartit ses points.'
+            },
+
+            max: {
+                hint: 'Entre 1 et {n}.'
+            },
+
+            weight: {
+                label: "Poids par défaut d'un électeur",
+                unit: 'voix',
+                hint: 'Appliqué aux électeurs dont le registre (étape suivante) ne précise pas de poids.'
+            },
+
+            choices: {
+                label: 'Choix du scrutin',
+                count: '{n} choix · min. {min}',
+                countWeighted: '{n} choix · total {p} pts',
+                add: 'Ajouter un choix',
+                delete: 'Supprimer ce choix',
+                dragHint: 'Glissez la poignée pour réordonner les choix.'
+            },
+
+            status: {
+                incomplete: 'Complétez les champs obligatoires (*) pour continuer.',
+                valid: 'Formulaire valide'
+            },
+
+            actions: {
+                cancel: 'Annuler',
+                next: 'Suivant'
+            },
+
             dlg: {
                 title: 'Abandonner la création ?',
                 text: 'Les informations saisies seront perdues.',
                 stay: 'Continuer la saisie',
                 leave: 'Quitter'
             },
-            'hint.weighted': "Chaque électeur a un poids (voix, parts…) défini dans le registre : son vote compte autant de fois.",
-            'field.weight': "Poids par défaut d'un électeur",
-            'hint.weightDefault': "Appliqué aux électeurs dont le registre (étape suivante) ne précise pas de poids.",
-            'err.weightDefault': 'Le poids doit être un nombre entier supérieur ou égal à 1.',
-            'unit.weight': 'voix',
-            'toast.photoInvalid': "Le fichier choisi n'est pas une image valide.",
-            'toast.photoTooLarge': 'Image trop lourde (200 Ko maximum).',
-            'result.title': 'Résultat · JSON du scrutin',
-            'result.copy': 'Copier',
-            'result.download': 'Télécharger',
-            'result.copied': 'JSON copié dans le presse-papiers.',
-            'result.copyError': 'Copie impossible : sélectionnez le texte à la main.',
+
+            errors: {
+                titleRequired: 'Le titre est obligatoire.',
+                titleMax: 'Le titre est trop long.',
+                dateRequired: 'La date de fin est obligatoire.',
+                dateInvalid: 'La date de fin doit être dans le futur.',
+                timeRequired: 'L’heure est obligatoire.',
+                choicesMin: 'Ajoutez au moins {min} choix pour continuer.',
+                choicesEmpty: 'Remplissez ou supprimez les choix vides.',
+                maxRequired: 'Le nombre maximum de choix est obligatoire.',
+                maxInvalid: 'Saisissez un nombre entier entre 1 et {n}.',
+                weightRequired: 'Le poids est obligatoire.',
+                weightInvalid: 'Le poids doit être un nombre entier supérieur ou égal à 1.'
+            }
         }
     },
+
+    // =============================================
+    // ANGLAIS
+    // =============================================
     en: {
-
-        'hint.weighted': 'Each voter has a weight (votes, shares…) set in the register: their vote counts that many times.',
-        'field.weight': "Voter's default weight",
-        'hint.weightDefault': "Applied to voters whose register entry (next step) has no weight.",
-        'err.weightDefault': 'The weight must be a whole number of 1 or more.',
-        'unit.weight': 'votes',
-        'toast.photoInvalid': 'The selected file is not a valid image.',
-        'toast.photoTooLarge': 'Image too large (200 KB maximum).',
-        'result.title': 'Result · ballot JSON',
-        'result.copy': 'Copy',
-        'result.download': 'Download',
-        'result.copied': 'JSON copied to the clipboard.',
-        'result.copyError': 'Copy failed: select the text manually.',
-
-
+        // =========================================
+        // JOIN A SESSION
+        // =========================================
         'join-session': {
             page: {
                 title: 'Join a session – P2P-VoteEngine'
@@ -282,31 +422,78 @@ export const I18N = {
             }
         },
 
+        // =========================================
+        // HOME PAGE
+        // =========================================
         index: {
-            badge: "No central server · RSA-OAEP encryption",
-            title: "Vote with confidence, directly between browsers.",
-            text: "Real-time electronic voting platform: encrypted ballots, one token = one vote, results verifiable by everyone. No central database.",
-            orgTag: "1 · Election management", orgTitle: "I'm an organizer",
-            orgText: "Create an election, load the authorized tokens, generate RSA keys and run the vote live.",
-            orgList: ["Create the election and its choices", "Load the token register", "Generate keys and start the session"],
-            orgBtn: "Create an election",
-            voterTag: "2 · Voter area", voterTitle: "I'm a voter",
-            voterText: "Join a session with its Session ID and your token, vote confidentially and keep your receipt.",
-            voterList: ["Enter the Session ID and your token", "Vote: ballot encrypted in your browser", "Get a verification fingerprint"],
-            voterBtn: "Join a session",
-            g: [["Anonymity", "Ballot encrypted with RSA-OAEP before sending."], ["One vote", "One authorized token = one vote."], ["Transparency", "Shared ledger, verifiable results."]],
-            footer: "ISI3195 · Web Technologies and Programming 1 · Saint Jean Ingénieur",
-            net: { online: "Network ready · 0 peers", offline: "Offline" },
+            badge: 'No central server · RSA-OAEP encryption',
+
+            title: 'Vote with confidence, directly between browsers.',
+
+            text: 'Real-time electronic voting platform: encrypted ballots, one token = one vote, results verifiable by everyone. No central database.',
+
+            orgTag: '1 · Election management',
+            orgTitle: "I'm an organizer",
+            orgText: 'Create an election, load the authorized tokens, generate RSA keys and run the vote live.',
+
+            orgList: [
+                'Create the election and its choices',
+                'Load the token register',
+                'Generate keys and start the session'
+            ],
+
+            orgBtn: 'Create an election',
+
+            voterTag: '2 · Voter area',
+            voterTitle: "I'm a voter",
+            voterText: 'Join a session with its Session ID and your token, vote confidentially and keep your receipt.',
+
+            voterList: [
+                'Enter the Session ID and your token',
+                'Vote: ballot encrypted in your browser',
+                'Get a verification fingerprint'
+            ],
+
+            voterBtn: 'Join a session',
+
+            g: [
+                ['Anonymity', 'Ballot encrypted with RSA-OAEP before sending.'],
+                ['One vote', 'One authorized token = one vote.'],
+                ['Transparency', 'Shared ledger, verifiable results.']
+            ],
+
+            footer: 'ISI3195 · Web Technologies and Programming 1 · Saint Jean Ingénieur',
+
+            net: {
+                online: 'Network ready · 0 peers',
+                offline: 'Offline'
+            }
         },
 
-
-
+        // =========================================
+        // ADMIN AREA
+        // =========================================
         admin: {
-            ph: {
-                desc: "Describe your election...",
-
-                title: "Ex. Election of the class representative"
+            // Accessibility
+            a11y: {
+                skip: 'Skip to content'
             },
+
+            // Theme
+            theme: {
+                aria: 'Theme',
+                light: 'Light',
+                dark: 'Dark'
+            },
+
+            // Network
+            net: {
+                online: 'Connected · {n} peer',
+                onlineMany: 'Connected · {n} peers',
+                degraded: 'Degraded network',
+                offline: 'Disconnected'
+            },
+
             // Navigation
             nav: {
                 aria: 'Breadcrumb',
@@ -314,11 +501,17 @@ export const I18N = {
                 organizer: 'Organizer area'
             },
 
-            // En-tête
+            // Header
             title: 'Create the ballot',
             lead: 'Define the ballot, then load the register of authorized voters.',
 
-            // Progression
+            // Placeholders
+            ph: {
+                desc: 'Describe your election...',
+                title: 'e.g. Class representative election'
+            },
+
+            // Progress
             step: {
                 aria: 'Progress',
                 1: 'Ballot',
@@ -327,45 +520,44 @@ export const I18N = {
                 compact: 'Step 1 of 3 · Ballot'
             },
 
-            // Champs
+            // Fields
             field: {
                 title: 'Ballot title',
                 desc: 'Description',
                 type: 'Ballot type',
                 max: 'Maximum number of choices',
                 date: 'End date',
-                time: 'Time'
-            },
-
-            // Placeholders
-            ph: {
-                title: 'e.g. Class representative election',
-                desc: 'Explain what the vote is about'
+                time: 'Time',
+                weight: "Voter's default weight"
             },
 
             optional: '(optional)',
 
-            // Types de scrutin
+            // Ballot types
             type: {
                 single: 'Single',
                 singleSub: '1 choice',
-
                 multiple: 'Multiple',
                 multipleSub: 'Several',
-
                 weighted: 'Weighted',
                 weightedSub: 'Points'
             },
 
-            // Indications
+            // Hints
             hint: {
                 single: 'One choice per voter.',
                 multiple: 'Each voter can tick several choices, up to the set limit.',
                 weighted: 'Each choice has a weight; voters spread their points.',
-                max: 'Between 1 and {n}.'
+                max: 'Between 1 and {n}.',
+                weightDefault: 'Applied to voters whose register entry (next step) has no weight.',
+                weightedInfo: 'Each voter has a weight (votes, shares…) set in the register: their vote counts that many times.'
             },
 
-            // Choix du scrutin
+            unit: {
+                weight: 'votes'
+            },
+
+            // Ballot choices
             choices: {
                 label: 'Ballot choices',
                 count: '{n} choices · min. {min}',
@@ -374,7 +566,7 @@ export const I18N = {
                 dragHint: 'Drag the handle to reorder the choices.'
             },
 
-            // Choix individuels
+            // Individual choices
             choice: {
                 placeholder: 'Choice {n}',
                 weight: 'Weight of choice {n}',
@@ -390,14 +582,14 @@ export const I18N = {
                 loading: 'Checking…'
             },
 
-            // Statuts
+            // Status
             status: {
                 valid: 'Form is valid',
                 incomplete: 'Fill in the required fields (*) to continue.',
                 saving: 'Saving the ballot…'
             },
 
-            // Erreurs
+            // Errors
             err: {
                 title: 'The title is required.',
                 dateRequired: 'The end date is required.',
@@ -407,6 +599,7 @@ export const I18N = {
                 emptyChoice: 'Fill in or remove the empty choices.',
                 dupChoice: 'Choices must be different.',
                 weight: 'The weight must be a whole number of 1 or more.',
+                weightDefault: 'The weight must be a whole number of 1 or more.',
                 max: 'Enter a whole number between 1 and {n}.'
             },
 
@@ -414,71 +607,136 @@ export const I18N = {
             toast: {
                 saved: 'Ballot saved. Next step: the voter register.',
                 saveError: 'The draft could not be saved on this device.',
-                offline: 'Connection problem: check your Internet and try again.'
+                offline: 'Connection problem: check your Internet and try again.',
+                photoInvalid: 'The selected file is not a valid image.',
+                photoTooLarge: 'Image too large (200 KB maximum).'
             },
 
-            // Dialogue de confirmation
+            // Results
+            result: {
+                title: 'Result · ballot JSON',
+                copy: 'Copy',
+                download: 'Download',
+                copied: 'JSON copied to the clipboard.',
+                copyError: 'Copy failed: select the text manually.'
+            },
+
+            // Confirmation dialog
             dlg: {
                 title: 'Discard this ballot?',
                 text: 'The information entered will be lost.',
                 stay: 'Keep editing',
                 leave: 'Leave'
             }
+        },
 
+        // =========================================
+        // CREATE BALLOT
+        // =========================================
+        'create-scrutin': {
+            page: {
+                title: 'Create a ballot · P2P-VoteEngine',
+                legend: 'Create a ballot'
+            },
+
+            header: {
+                logoAria: 'P2P-VoteEngine, home',
+                languageAria: 'Language',
+                french: 'French',
+                english: 'English',
+                themeAria: 'Theme',
+                lightTheme: 'Light theme',
+                darkTheme: 'Dark theme',
+                changeTheme: 'Change theme'
+            },
+
+            step: {
+                aria: 'Progress',
+                1: 'Ballot',
+                2: 'Register',
+                3: 'Launch',
+                compact: 'Step 1 of 3 · Ballot'
+            },
+
+            field: {
+                title: 'Ballot title',
+                desc: 'Description',
+                type: 'Ballot type',
+                max: 'Maximum number of choices',
+                date: 'End date',
+                time: 'Time',
+                weight: "Voter's default weight"
+            },
+
+            optional: '(optional)',
+
+            ph: {
+                title: 'e.g. Class representative election',
+                desc: 'Explain what the vote is about',
+                choice: 'Choice {n}'
+            },
+
+            type: {
+                single: 'Single',
+                singleSub: '1 choice',
+                multiple: 'Multiple',
+                multipleSub: 'Several',
+                weighted: 'Weighted',
+                weightedSub: 'Points',
+                hintSingle: 'One choice per voter.',
+                hintMultiple: 'Each voter can select several choices, up to the defined limit.',
+                hintWeighted: 'Each choice has a weight; voters distribute their points.'
+            },
+
+            max: {
+                hint: 'Between 1 and {n}.'
+            },
+
+            weight: {
+                label: "Voter's default weight",
+                unit: 'votes',
+                hint: 'Applied to voters whose register entry (next step) does not specify a weight.'
+            },
+
+            choices: {
+                label: 'Ballot choices',
+                count: '{n} choices · min. {min}',
+                countWeighted: '{n} choices · total {p} pts',
+                add: 'Add a choice',
+                delete: 'Delete this choice',
+                dragHint: 'Drag the handle to reorder the choices.'
+            },
+
+            status: {
+                incomplete: 'Fill in the required fields (*) to continue.',
+                valid: 'Form is valid'
+            },
+
+            actions: {
+                cancel: 'Cancel',
+                next: 'Next'
+            },
+
+            dlg: {
+                title: 'Discard this ballot?',
+                text: 'The information entered will be lost.',
+                stay: 'Keep editing',
+                leave: 'Leave'
+            },
+
+            errors: {
+                titleRequired: 'The title is required.',
+                titleMax: 'The title is too long.',
+                dateRequired: 'The end date is required.',
+                dateInvalid: 'The end date must be in the future.',
+                timeRequired: 'The time is required.',
+                choicesMin: 'Add at least {min} choices to continue.',
+                choicesEmpty: 'Fill in or remove the empty choices.',
+                maxRequired: 'The maximum number of choices is required.',
+                maxInvalid: 'Enter a whole number between 1 and {n}.',
+                weightRequired: 'The weight is required.',
+                weightInvalid: 'The weight must be a whole number of 1 or more.'
+            }
         }
-    },
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-}
+    }
+};
