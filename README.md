@@ -90,8 +90,8 @@ Lecture d'une relation : `A "1" *-- "0..*" B : contient` signifie « un A contie
 | `0..*` | zéro à plusieurs |
 | `*--` composition | le composant disparaît avec son propriétaire |
 | `o--` agrégation | l'objet existe indépendamment |
-| `-->` association | lien durable |
-| `..>` dépendance | usage ponctuel |
+| `--` association | lien durable |
+| `--` dépendance | usage ponctuel |
 
 ### 3.1 Cœur P2P, registre et scrutin
 
@@ -175,18 +175,18 @@ SessionNode "1" *-- "1" LedgerSync : synchronise grâce à
 SessionNode "1" *-- "1" ElectionInfoSync : diffuse le scrutin avec
 SessionNode "1" *-- "1" Ledger : conserve
 SessionNode "1" o-- "0..1" Election : connaît
-SessionNode "1" ..> "1" SessionConnector : utilise
-SessionConnector "1" ..> "1" NetworkManager : initialise
-MessageRouter "1" --> "1" NetworkManager : écoute
-PeerMesh "1" ..> "1" MessageRouter : envoie via
-PeerReconnector "1" ..> "1" PeerMesh : surveille
-LedgerSync "1" ..> "1" MessageRouter : échange via
-LedgerSync "1" ..> "1" Ledger : alimente
-ElectionInfoSync "1" ..> "1" MessageRouter : échange via
-ElectionInfoSync "1" --> "0..1" Election : transmet
+SessionNode "1" -- "1" SessionConnector : utilise
+SessionConnector "1" -- "1" NetworkManager : initialise
+MessageRouter "1" -- "1" NetworkManager : écoute
+PeerMesh "1" -- "1" MessageRouter : envoie via
+PeerReconnector "1" -- "1" PeerMesh : surveille
+LedgerSync "1" -- "1" MessageRouter : échange via
+LedgerSync "1" -- "1" Ledger : alimente
+ElectionInfoSync "1" -- "1" MessageRouter : échange via
+ElectionInfoSync "1" -- "0..1" Election : transmet
 Ledger "1" *-- "0..*" Block : contient
 Ledger "1" o-- "1" BlockValidator : consulte
-BlockValidator "1" ..> "0..*" Block : valide
+BlockValidator "1" -- "0..*" Block : valide
 ```
 
 ### 3.2 Espace organisateur
@@ -259,17 +259,17 @@ class Election {
 }
 
 BallotForm "1" *-- "1" ChoiceList : gère
-BallotForm "1" ..> "1" BallotValidator : vérifie avec
-BallotForm "1" --> "1" BallotDraft : enregistre dans
-BallotDraft "1" ..> "0..1" Election : alimente
+BallotForm "1" -- "1" BallotValidator : vérifie avec
+BallotForm "1" -- "1" BallotDraft : enregistre dans
+BallotDraft "1" -- "0..1" Election : alimente
 RegistryPage "1" *-- "1" VoterRegistry : affiche
-RegistryPage "1" ..> "1" TokenParser : lit les jetons avec
-RegistryPage "1" --> "1" RegistryVault : sauvegarde via
-VoterRegistry "1" ..> "1" TokenHasher : fournit les jetons à
-TokenHasher "1" ..> "0..1" Election : fournit les électeurs à
-SessionsPage "1" --> "1" SessionStore : liste les sessions de
-SessionOpener "1" --> "1" SessionStore : lit et met à jour
-SessionOpener "1" ..> "1" SessionNode : démarre
+RegistryPage "1" -- "1" TokenParser : lit les jetons avec
+RegistryPage "1" -- "1" RegistryVault : sauvegarde via
+VoterRegistry "1" -- "1" TokenHasher : fournit les jetons à
+TokenHasher "1" -- "0..1" Election : fournit les électeurs à
+SessionsPage "1" -- "1" SessionStore : liste les sessions de
+SessionOpener "1" -- "1" SessionStore : lit et met à jour
+SessionOpener "1" -- "1" SessionNode : démarre
 ```
 
 ### 3.3 Espace électeur et services partagés
@@ -310,12 +310,12 @@ class NetworkIndicator {
   +update(state, peers)
 }
 
-JoinPage "1" ..> "1" SessionNode : rejoint la session via
-WaitingRoomPage "1" ..> "1" SessionNode : suit l'état de
-WaitingRoomPage "1" --> "1" NetworkIndicator : met à jour
-JoinPage "1" ..> "1" Toaster : notifie avec
-ThemeManager "1" --> "1" SafeStorage : mémorise le thème dans
-Translator "1" --> "1" SafeStorage : mémorise la langue dans
+JoinPage "1" -- "1" SessionNode : rejoint la session via
+WaitingRoomPage "1" -- "1" SessionNode : suit l'état de
+WaitingRoomPage "1" -- "1" NetworkIndicator : met à jour
+JoinPage "1" -- "1" Toaster : notifie avec
+ThemeManager "1" -- "1" SafeStorage : mémorise le thème dans
+Translator "1" -- "1" SafeStorage : mémorise la langue dans
 ```
 
 ---
@@ -470,26 +470,26 @@ participant RV as RegistryVault
 
 Org->>BF: saisit titre, type, choix, date de fin
 BF->>BV: validate(valeurs, choix)
-BV-->>BF: erreurs éventuelles
+BV-->BF: erreurs éventuelles
 alt formulaire invalide
-    BF-->>Org: affiche les erreurs
+    BF-->Org: affiche les erreurs
 else formulaire valide
     Org->>BF: clique sur Suivant
     BF->>BD: build() puis save()
-    BD-->>BF: brouillon enregistré
-    BF-->>Org: redirige vers la page registre
+    BD-->BF: brouillon enregistré
+    BF-->Org: redirige vers la page registre
 end
 
 Org->>RP: dépose un fichier .txt ou .csv
 RP->>TP: parse(texte)
-TP-->>RP: jetons valides + lignes invalides
+TP-->RP: jetons valides + lignes invalides
 RP->>TP: merge(existants, nouveaux)
-TP-->>RP: acceptés + doublons
+TP-->RP: acceptés + doublons
 RP->>VR: add(acceptés)
 RP->>RV: save(entrées)
 Note over RV: chiffrement RSA-OAEP par blocs de 170 octets
-RV-->>RP: true
-RP-->>Org: liste mise à jour + alertes
+RV-->RP: true
+RP-->Org: liste mise à jour + alertes
 ```
 
 ### 7.2 L'organisateur lance la session
@@ -510,32 +510,32 @@ participant PS as Serveur PeerJS
 
 Org->>SO: open(sessionId)
 SO->>SS: get(sessionId)
-SS-->>SO: session (statut brouillon)
+SS-->SO: session (statut brouillon)
 SO->>TH: generateSalt() puis buildVoters(jetons)
 Note over TH: tokenHash = SHA-256(sel + ":" + jeton)
-TH-->>SO: voters [tokenHash, poids]
+TH-->SO: voters [tokenHash, poids]
 SO->>K: generateKeyPair()
-K-->>SO: clé publique + clé privée
+K-->SO: clé publique + clé privée
 SO->>EL: fromDraft(brouillon, sessionId, clé publique, sel, voters)
-EL-->>SO: Election (immuable)
+EL-->SO: Election (immuable)
 Note over SO: la clé privée reste locale, jamais dans Election
 SO->>SN: host(sessionId, election)
 SN->>SC: host(sessionId)
 SC->>NM: init(sessionId)
 NM->>PS: ouvre le peer avec l'id = sessionId
 alt id disponible
-    PS-->>NM: open
-    NM-->>SC: sessionId
-    SC-->>SN: hôte prêt
+    PS-->NM: open
+    NM-->SC: sessionId
+    SC-->SN: hôte prêt
     SN->>SN: startMesh(), startSync(), ElectionInfoSync.start()
-    SN-->>SO: session démarrée
+    SN-->SO: session démarrée
     SO->>SS: setStatus(sessionId, "ouverte")
-    SO-->>Org: session ouverte
+    SO-->Org: session ouverte
 else id déjà pris ou timeout 10 s
-    PS-->>NM: erreur
-    NM-->>SC: erreur
-    SC-->>SO: SESSION_ID_TAKEN / TIMEOUT / NETWORK_ERROR
-    SO-->>Org: message d'erreur + bouton Réessayer
+    PS-->NM: erreur
+    NM-->SC: erreur
+    SC-->SO: SESSION_ID_TAKEN / TIMEOUT / NETWORK_ERROR
+    SO-->Org: message d'erreur + bouton Réessayer
 end
 ```
 
@@ -565,11 +565,11 @@ WR->>SN: join(sessionId)
 SN->>SC: join(sessionId)
 SC->>H: connexion PeerJS vers l'id sessionId
 alt hôte joignable
-    H-->>SC: connexion ouverte
-    SC-->>SN: hostId
+    H-->SC: connexion ouverte
+    SC-->SN: hostId
 else introuvable ou timeout 10 s
-    SC-->>WR: SESSION_NOT_FOUND / TIMEOUT
-    WR-->>E: erreur + Réessayer
+    SC-->WR: SESSION_NOT_FOUND / TIMEOUT
+    WR-->E: erreur + Réessayer
 end
 end
 
@@ -577,35 +577,35 @@ rect rgb(235, 250, 245)
 Note over WR,H: Étape 2 : maillage avec les pairs
 SN->>PM: startMesh(hostId)
 PM->>H: JOIN (sessionId, role = voter)
-H-->>PM: PEER_LIST (pairs déjà présents)
+H-->PM: PEER_LIST (pairs déjà présents)
 loop pour chaque pair de la liste
     PM->>PM: connectTo(pair), 2 tentatives de 10 s
 end
-PM-->>WR: mesh-ready (pairs connectés, échecs)
+PM-->WR: mesh-ready (pairs connectés, échecs)
 end
 
 rect rgb(255, 245, 235)
 Note over WR,H: Étape 3 : scrutin puis registre
 SN->>EI: request(hostId)
 EI->>H: ELECTION_REQUEST
-H-->>EI: ELECTION_INFO par lots de 200 électeurs
-EI-->>SN: Election reconstruite (Election.fromParts)
+H-->EI: ELECTION_INFO par lots de 200 électeurs
+EI-->SN: Election reconstruite (Election.fromParts)
 SN->>LS: requestSync(hostId)
 LS->>H: LEDGER_REQUEST (fromIndex = longueur locale)
-H-->>LS: LEDGER_SYNC par lots de 20 blocs (isLast sur le dernier)
+H-->LS: LEDGER_SYNC par lots de 20 blocs (isLast sur le dernier)
 LS->>LS: Ledger.appendBlock() pour chaque bloc
-LS-->>WR: synced
+LS-->WR: synced
 end
 
 WR->>TH: hashToken(jeton, election.salt)
-TH-->>WR: tokenHash
+TH-->WR: tokenHash
 WR->>WR: election.isAuthorized(tokenHash) ?
 alt jeton autorisé et pas encore dans le registre
-    WR-->>E: Prêt à voter
+    WR-->E: Prêt à voter
 else jeton inconnu
-    WR-->>E: INVALID_TOKEN
+    WR-->E: INVALID_TOKEN
 else ledger.hasToken(tokenHash)
-    WR-->>E: DUPLICATE_TOKEN (déjà voté)
+    WR-->E: DUPLICATE_TOKEN (déjà voté)
 end
 ```
 
@@ -629,28 +629,28 @@ participant RS as ReceiptScreen
 
 E->>VP: choisit son ou ses candidats
 VP->>EL: checkSelection(sélection)
-EL-->>VP: null (valide) ou motif d'erreur
+EL-->VP: null (valide) ou motif d'erreur
 VP->>B: encryptBallot(clé publique, sélection)
 Note over B: nonce de 16 octets + RSA-OAEP, résultat en base64
-B-->>VP: encryptedBallot
+B-->VP: encryptedBallot
 VP->>L: getLength() et getLastHash()
-L-->>VP: index et prevHash
+L-->VP: index et prevHash
 VP->>RH: receiptHash(contenu du bloc)
-RH-->>VP: receiptHash (24 caractères)
+RH-->VP: receiptHash (24 caractères)
 VP->>L: appendBlock(bloc)
 L->>BV: validate(bloc, ledger)
-BV-->>L: ok
-L-->>VP: bloc ajouté
+BV-->L: ok
+L-->VP: bloc ajouté
 VP->>R: broadcast(BALLOT_BLOCK)
 R->>P: BALLOT_BLOCK
 loop chaque pair
     P->>P: validate puis appendBlock puis rediffuse une seule fois
 end
 alt un pair détecte un double vote
-    P-->>R: REJECT (DUPLICATE_TOKEN)
+    P-->R: REJECT (DUPLICATE_TOKEN)
 end
 VP->>RS: show(receiptHash)
-RS-->>E: reçu affiché, copiable, téléchargeable
+RS-->E: reçu affiché, copiable, téléchargeable
 ```
 
 ### 7.5 Clôture et dépouillement (à développer)
@@ -682,11 +682,11 @@ N->>CL: onKeyReveal(clé privée)
 CL->>L: isComplete() ?
 loop pour chaque bloc
     CL->>B: decryptBallot(clé privée, encryptedBallot)
-    B-->>CL: sélection en clair
+    B-->CL: sélection en clair
 end
 CL->>TE: tally(sélections, poids des électeurs)
-TE-->>RD: totaux, pourcentages, abstentions
-RD-->>N: graphiques affichés
+TE-->RD: totaux, pourcentages, abstentions
+RD-->N: graphiques affichés
 N->>R: broadcast(RESULT_HASH)
 Note over N: tous les nœuds comparent leur résultat
 ```
@@ -707,20 +707,20 @@ loop toutes les 5 s
 end
 Note over PM,V: plus aucun message du voisin pendant 15 s
 PM->>PM: peer-left
-PM-->>PR: peer-left
+PM-->PR: peer-left
 loop 3 tentatives (attente 2 s, puis 5 s, puis 10 s)
     PR->>NM: connectTo(peerId)
     NM->>V: ouverture de connexion
     alt connexion rétablie
-        V-->>PR: connexion ouverte
-        PR-->>LS: reconnected
+        V-->PR: connexion ouverte
+        PR-->LS: reconnected
         LS->>V: LEDGER_REQUEST (fromIndex = longueur locale)
-        V-->>LS: LEDGER_SYNC (blocs manquants)
+        V-->LS: LEDGER_SYNC (blocs manquants)
     else échec
-        NM-->>PR: erreur ou délai dépassé
+        NM-->PR: erreur ou délai dépassé
     end
 end
-PR-->>PM: reconnect-failed après 3 échecs
+PR-->PM: reconnect-failed après 3 échecs
 ```
 
 ### Quels diagrammes présenter à l'oral

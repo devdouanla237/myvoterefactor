@@ -7,9 +7,9 @@
   <meta name="color-scheme" content="light dark">
    <!-- <link rel="stylesheet" href="../src/css/admin.css">
   <link rel="stylesheet" href="../src/css/index.css">
-  <link rel="stylesheet" href="../src/css/registre.css">-->
+  <link rel="stylesheet" href="../src/css/registre.css">--
 
-  <!-- Thème appliqué avant le rendu (même règle que theme_lang.js : sombre par défaut) -->
+  <!-- Thème appliqué avant le rendu (même règle que theme_lang.js : sombre par défaut) --
   <script>
     (function () {
       try {
@@ -21,7 +21,7 @@
 </head>
 <body>
 
-  <!-- Icônes (sprite SVG) -->
+  <!-- Icônes (sprite SVG) --
   <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true" focusable="false">
     <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
@@ -39,7 +39,7 @@
 
   <a class="skip-link" href="#main" data-i18n="a11y.skip">Aller au contenu</a>
 
-  <!-- ============ EN-TÊTE (identique aux autres pages) ============ -->
+  <!-- ============ EN-TÊTE (identique aux autres pages) ============ --
   <header class="header">
     <a class="logo" href="index.html" aria-label="P2P-VoteEngine, accueil">
       <span class="logo__mark" aria-hidden="true">
@@ -79,7 +79,7 @@
 
    
 
-      <!-- Stepper desktop : étape 1 terminée, étape 2 en cours -->
+      <!-- Stepper desktop : étape 1 terminée, étape 2 en cours --
       <ol class="stepper" data-i18n-aria="step.aria" aria-label="Progression">
         <li class="step is-done"><span class="step-dot"><svg class="icon"><use href="#i-check"/></svg></span><span data-i18n="step.1">Scrutin</span></li>
         <li class="step-line" aria-hidden="true"></li>
@@ -87,13 +87,13 @@
         <li class="step-line" aria-hidden="true"></li>
         <li class="step"><span class="step-dot">3</span><span data-i18n="step.3">Lancement</span></li>
       </ol>
-      <!-- Stepper mobile -->
+      <!-- Stepper mobile --
       <div class="stepper-compact">
         <p data-i18n="step.compact">Étape 2 sur 3 · Registre</p>
         <div class="bars"><span class="is-on"></span><span class="is-on"></span><span></span></div>
       </div>
 
-      <!-- Rappel du scrutin créé à l'étape 1 -->
+      <!-- Rappel du scrutin créé à l'étape 1 --
       <p class="ballot-summary" id="ballotSummary" hidden>
         <span class="bs-label" data-i18n="ballot.label">Scrutin</span>
         <span class="bs-title"></span>
@@ -101,7 +101,7 @@
         <span class="bs-meta"></span>
       </p>
 
-      <!-- État : aucun scrutin défini -->
+      <!-- État : aucun scrutin défini --
       <div class="alert alert--warning" id="noBallot" role="alert" hidden>
         <svg class="icon"><use href="#i-alert"/></svg>
         <div class="alert__body">
@@ -111,7 +111,7 @@
         </div>
       </div>
 
-      <!-- Cas du scrutin pondéré : le poids appartient à l'électeur -->
+      <!-- Cas du scrutin pondéré : le poids appartient à l'électeur --
       <div class="alert alert--info" id="weightedNote" hidden>
         <svg class="icon"><use href="#i-users"/></svg>
         <div class="alert__body">
@@ -120,11 +120,11 @@
         </div>
       </div>
 
-      <!-- ===== Ajout des jetons ===== -->
+      <!-- ===== Ajout des jetons ===== --
       <section class="card reg-card" aria-labelledby="importTitle">
         <h2 class="card-title" id="importTitle" data-i18n="import.title">Importer un fichier</h2>
 
-        <!-- Zone de dépôt .txt / .csv -->
+        <!-- Zone de dépôt .txt / .csv --
         <div class="dropzone" id="dropzone">
           <span class="dz-icon" aria-hidden="true"><svg class="icon icon--lg"><use href="#i-upload"/></svg></span>
           <p class="dz-title" data-i18n="drop.title">Glissez-déposez votre fichier ici</p>
@@ -137,7 +137,7 @@
 
         <div class="divider-or" aria-hidden="true"><span data-i18n="manual.or">ou</span></div>
 
-        <!-- Saisie manuelle : un jeton par ligne -->
+        <!-- Saisie manuelle : un jeton par ligne --
         <div class="field">
           <label class="label" for="manualInput" id="manualLabel">Saisie manuelle (un jeton par ligne)</label>
           <div class="control control--area">
@@ -152,10 +152,10 @@
         </div>
       </section>
 
-      <!-- Alertes : fichier invalide, doublons, lignes ignorées -->
+      <!-- Alertes : fichier invalide, doublons, lignes ignorées --
       <div class="alerts" id="alerts" aria-live="polite"></div>
 
-      <!-- ===== Liste des électeurs ===== -->
+      <!-- ===== Liste des électeurs ===== --
       <section class="card reg-card" aria-labelledby="listTitle">
         <div class="list-head">
           <div>
@@ -171,14 +171,14 @@
           </button>
         </div>
 
-        <!-- État vide -->
+        <!-- État vide --
         <div class="empty" id="emptyState">
           <span class="dz-icon" aria-hidden="true"><svg class="icon icon--lg"><use href="#i-users"/></svg></span>
           <strong data-i18n="table.empty">Aucun électeur autorisé</strong>
           <span data-i18n="table.emptyHint">Importez un fichier ou saisissez des jetons ci-dessus.</span>
         </div>
 
-        <!-- Tableau d'aperçu : n°, jeton partiellement masqué (+ poids si pondéré) -->
+        <!-- Tableau d'aperçu : n°, jeton partiellement masqué (+ poids si pondéré) --
         <div class="table-wrap" id="tableWrap" hidden>
           <table class="reg-table">
             <thead>
@@ -193,13 +193,13 @@
           </table>
         </div>
 
-        <!-- Registre chiffré (RSA-OAEP) enregistré localement -->
+        <!-- Registre chiffré (RSA-OAEP) enregistré localement --
         <p class="vault" id="vault" data-state="idle" hidden>
           <svg class="icon icon--sm"><use href="#i-lock"/></svg><span></span>
         </p>
       </section>
 
-      <!-- ===== Actions ===== -->
+      <!-- ===== Actions ===== --
       <div class="actions">
         <p class="hint" id="statusHint" data-i18n="status.empty">Ajoutez au moins un électeur pour continuer.</p>
         <p class="chip" id="statusValid" hidden><svg class="icon icon--sm"><use href="#i-check"/></svg><span></span></p>
@@ -219,7 +219,7 @@
     </div>
   </main>
 
-  <!-- Modale : vider la liste -->
+  <!-- Modale : vider la liste --
   <dialog id="clearDialog" class="dialog" aria-labelledby="clearTitle">
     <form method="dialog">
       <h2 id="clearTitle" data-i18n="dlg.title">Vider la liste ?</h2>
@@ -233,14 +233,14 @@
 
   <div class="toasts" id="toasts" aria-live="polite"></div>
 
-  <!-- Ordre important : les textes « registre.* » avant theme_lang.js -->
+  <!-- Ordre important : les textes « registre.* » avant theme_lang.js --
   <!--  <script type="module" src="../js/admin/registre/registreParse.js"></script>
   <script type="module" src="../js/admin/registre/registre.js"></script>
   <script type="module" src="../js/admin/registre/registre_i18n.js"></script>
     <script type="module" src="../js/admin/registre/registreVault.js"></script>
 
 
-  <script type="module" src="../js/index/theme_lang.js"></script> -->
+  <script type="module" src="../js/index/theme_lang.js"></script> --
 
 </body>
 </html>
