@@ -11,7 +11,7 @@
 
 <body>
 
-    <!-- SPRITE SVG --
+    <!-- SPRITE SVG -->
     <svg xmlns="http://www.w3.org/2000/svg" class="sprite"
          aria-hidden="true" focusable="false">
 
@@ -83,7 +83,7 @@
     </svg>
 
 
-    <!-- HEADER --
+    <!-- HEADER -->
     <header class="header">
 
         <a class="logo" href="index.html"
@@ -103,7 +103,7 @@
 
         <div class="header__actions">
 
-            <!-- LANGUE --
+            <!-- LANGUE -->
             <div class="lang lang-mobile"
                  role="group"
                  aria-label="Langue"
@@ -130,7 +130,7 @@
             </div>
 
 
-            <!-- THEME DESKTOP --
+            <!-- THEME DESKTOP -->
             <div class="theme"
                  role="group"
                  aria-label="Thème"
@@ -166,7 +166,7 @@
             </div>
 
 
-            <!-- THEME MOBILE --
+            <!-- THEME MOBILE -->
             <button class="theme-single"
                     id="themeSingle"
                     type="button"
@@ -189,13 +189,13 @@
     </header>
 
 
-    <!-- MAIN --
+    <!-- MAIN -->
     <main class="page" id="main">
 
         <div class="column">
 
 
-            <!-- STEPPER DESKTOP --
+            <!-- STEPPER DESKTOP -->
             <ol class="stepper"
                 data-i18n-aria="step.aria"
                 aria-label="Progression">
@@ -222,7 +222,7 @@
             </ol>
 
 
-            <!-- STEPPER MOBILE --
+            <!-- STEPPER MOBILE -->
             <div class="stepper-compact">
 
                 <p data-i18n="step.compact">
@@ -238,7 +238,7 @@
             </div>
 
 
-            <!-- FORMULAIRE --
+            <!-- FORMULAIRE -->
             <form id="ballotForm" class="card" novalidate>
 
                 <fieldset id="formFields" class="card-fields">
@@ -248,7 +248,7 @@
                     </legend>
 
 
-                    <!-- TITRE --
+                    <!-- TITRE -->
                     <div class="field" data-field="title">
 
                         <label class="label" for="title">
@@ -288,7 +288,7 @@
                     </div>
 
 
-                    <!-- DESCRIPTION --
+                    <!-- DESCRIPTION -->
                     <div class="field" data-field="desc">
 
                         <label class="label" for="desc">
@@ -317,7 +317,7 @@
                     </div>
 
 
-                    <!-- TYPE DE SCRUTIN --
+                    <!-- TYPE DE SCRUTIN -->
                     <div class="field"
                          data-field="type"
                          role="radiogroup"
@@ -413,7 +413,7 @@
                     </div>
 
 
-                    <!-- NOMBRE MAXIMUM DE CHOIX --
+                    <!-- NOMBRE MAXIMUM DE CHOIX -->
                     <div class="field field--narrow"
                          data-field="max"
                          id="maxField"
@@ -461,7 +461,7 @@
                     </div>
 
 
-                    <!-- POIDS PAR DEFAUT --
+                    <!-- POIDS PAR DEFAUT -->
                     <div class="field field--narrow"
                          data-field="weight"
                          id="weightField"
@@ -513,7 +513,7 @@
                     </div>
 
 
-                    <!-- DATE ET HEURE --
+                    <!-- DATE ET HEURE -->
                     <div class="row-2">
 
                         <div class="field" data-field="date">
@@ -588,7 +588,7 @@
                     </div>
 
 
-                    <!-- LISTE DES CHOIX --
+                    <!-- LISTE DES CHOIX -->
                     <div class="field" data-field="choices">
 
                         <div class="choices-head">
@@ -660,7 +660,7 @@
             </form>
 
 
-            <!-- ACTIONS --
+            <!-- ACTIONS -->
             <div class="actions">
 
                 <p class="hint"
@@ -699,9 +699,9 @@
 
                     <button type="submit"
                             class="btn btn--primary"
-                            id="nextBtn"
-                            form="ballotForm"
-                            disabled>
+                           
+                            form="BallotForm"
+                           >
 
                         <svg class="icon spinner" hidden>
                             <use href="#i-loader"/>
@@ -727,7 +727,7 @@
     </main>
 
 
-    <!-- MODALE : QUITTER LA CREATION --
+    <!-- MODALE : QUITTER LA CREATION -->
     <dialog id="leaveDialog"
             class="dialog"
             aria-labelledby="leaveTitle">
@@ -769,7 +769,7 @@
     </dialog>
 
 
-    <!-- TOASTS --
+    <!-- TOASTS -->
     <div class="toasts"
          id="toasts"
          aria-live="polite"
@@ -777,7 +777,7 @@
     </div>
 
 
-    <!-- SCRIPTS --
+    <!-- SCRIPTS -->
     <script type="module" src="../../js/shared/theme_lang.js"></script>
 
 </body>

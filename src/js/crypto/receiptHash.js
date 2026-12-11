@@ -4,8 +4,7 @@
  * mélange croisé, rotations et multiplications modulo 2^64.
  * Ce code ne reprend pas une implémentation FNV, Murmur ou SHA.
  */
-(function (root) {
-  'use strict';
+ const root = typeof window !== 'undefined' ? window : globalThis;{
 
   const MASK = 0xFFFFFFFFFFFFFFFFn;
   const BASE36 = 36n;
@@ -73,6 +72,7 @@
     return toBase36(combined);
   }
 
-  root.receiptHash = receiptHash;
+ root.receiptHash = receiptHash;
   root.ReceiptHash = Object.freeze({ algorithm: 'RHE-128-v1', outputLength: OUTPUT_LENGTH, hash: receiptHash });
-})(typeof window !== 'undefined' ? window : globalThis);
+}
+(typeof window !== 'undefined' ? window : globalThis);

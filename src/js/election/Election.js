@@ -80,7 +80,6 @@ export function normalizeType(type) {
 
 export class Election {
 
-    #weights;
 
     /**
      * Vérifie un objet scrutin sans le créer.
@@ -108,7 +107,7 @@ export class Election {
             return `type : l'une des valeurs ${TYPE_LIST.join(", ")} attendue`;
         }
 
-        const choicesProblem = Election.#checkChoices(data.choices);
+        const choicesProblem = Election.checkChoices(data.choices);
 
         if (choicesProblem) {
             return choicesProblem;
@@ -123,7 +122,7 @@ export class Election {
             return "endsAt : date de fin en millisecondes attendue";
         }
 
-        const keyProblem = Election.#checkPublicKey(data.publicKey);
+        const keyProblem = Election.checkPublicKey(data.publicKey);
 
         if (keyProblem) {
             return keyProblem;
@@ -133,11 +132,11 @@ export class Election {
             return "salt : 32 caractères hexadécimaux minuscules attendus";
         }
 
-        return Election.#checkVoters(data.voters);
+        return Election.checkVoters(data.voters);
     }
 
 
-    static #checkChoices(choices) {
+    static checkChoices(choices) {
 
         if (!Array.isArray(choices)
             || choices.length < ELECTION_LIMITS.MIN_CHOICES
@@ -179,7 +178,7 @@ export class Election {
     }
 
 
-    static #checkPublicKey(key) {
+    static checkPublicKey(key) {
 
         if (!isObject(key) || key.kty !== "RSA"
             || typeof key.n !== "string" || key.n === ""
@@ -195,7 +194,7 @@ export class Election {
     }
 
 
-    static #checkVoters(voters) {
+    static checkVoters(voters) {
 
         if (!Array.isArray(voters) || voters.length < 1 || voters.length > ELECTION_LIMITS.MAX_VOTERS) {
             return `voters : de 1 à ${ELECTION_LIMITS.MAX_VOTERS} électeurs attendus`;
@@ -258,7 +257,7 @@ export class Election {
             weight: voter.weight
         })));
 
-        this.#weights = new Map(this.voters.map(voter => [voter.tokenHash, voter.weight]));
+        this.weights = new Map(this.voters.map(voter => [voter.tokenHash, voter.weight]));
 
         Object.freeze(this);
     }
@@ -336,17 +335,17 @@ export class Election {
     /** Ce tokenHash figure-t-il dans la liste des électeurs autorisés ? */
     isAuthorized(tokenHash) {
 
-        return this.#weights.has(tokenHash);
+        return this.weights.has(tokenHash);
     }
 
     /** Poids de la voix : 0 si le jeton n'est pas autorisé, 1 hors scrutin pondéré. */
     getWeight(tokenHash) {
 
-        if (!this.#weights.has(tokenHash)) {
+        if (!this.weights.has(tokenHash)) {
             return 0;
         }
 
-        return this.type === ELECTION_TYPES.WEIGHTED ? this.#weights.get(tokenHash) : 1;
+        return this.type === ELECTION_TYPES.WEIGHTED ? this.weights.get(tokenHash) : 1;
     }
 
     getChoice(id) {
