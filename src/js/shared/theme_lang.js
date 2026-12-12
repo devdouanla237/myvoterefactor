@@ -25,4 +25,4 @@ const CONTROLLERS = {
     "salle-attente":  () => import("../voter/WaitingRoomPage.js")
 };
 
-CONTROLLERS[pageName]?.().then(module => module.default?.({ storage, theme, translator }));
+CONTROLLERS[pageName]?.().then(module => module.default?.({ storage, theme, translator, toaster }));

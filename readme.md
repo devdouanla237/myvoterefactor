@@ -77,7 +77,7 @@ p2p-voteengine/
     │   ├── registre.js
     │   ├── registreParse.js
     │   ├── registreVault.js
-    │   ├── sessionStore.js
+    │   ├── SessionStore.js
     │   ├── mes-sessions.js
     │   ├── openSession.js
     │   ├── ElectionCloser.js       nouveau (8)

@@ -2,19 +2,41 @@ import { BallotValidator } from "./BallotValidator.js";
 import { BallotDraft } from "./BallotDraft.js";
 import { ChoiceList } from "./ChoiceList.js";
 
+/* =========================================
+   CONFIGURATION DU FORMULAIRE
+========================================= */
+
+// Identifiants des éléments HTML utilisés.
 const IDS = [
-    "ballotForm", "formFields", "title", "desc", "maxField", "maxChoices",
-    "weightField", "defaultWeight", "endDate", "endTime", "typeHint",
-    "choicesCount", "nextBtn", "nextLabel", "nextArrow", "cancelBtn",
-    "statusHint", "statusValid", "leaveDialog"
+    "ballotForm",
+    "formFields",
+    "title",
+    "desc",
+    "maxField",
+    "maxChoices",
+    "weightField",
+    "defaultWeight",
+    "endDate",
+    "endTime",
+    "typeHint",
+    "choicesCount",
+    "nextBtn",
+    "nextLabel",
+    "nextArrow",
+    "cancelBtn",
+    "statusHint",
+    "statusValid",
+    "leaveDialog"
 ];
 
+// Messages à afficher selon le type de scrutin.
 const TYPE_HINT = {
     single: "hintSingle",
     multiple: "hintMultiple",
     weighted: "hintWeighted"
 };
 
+// Correspondance entre les champs et leurs identifiants.
 const FIELD_INPUT = [
     ["title", "title"],
     ["max", "maxChoices"],
@@ -23,561 +45,1285 @@ const FIELD_INPUT = [
     ["time", "endTime"]
 ];
 
-const pad = n => String(n).padStart(2, "0");
+// Ajoute un zéro devant les nombres inférieurs à 10.
+// Exemple : 5 devient 05.
+function pad(number) {
+    return String(number).padStart(2, "0");
+}
+
+
+/* =========================================
+   LOGGER DE DÉBOGAGE (avec flag global)
+========================================= */
+
+// ⚠️ Passer à false en production pour désactiver tous les logs.
+const DEBUG = true;
+
+const LOG_PREFIX = "[BallotForm]";
+let logCounter = 0;
+
+function log(...args) {
+    if (!DEBUG) return;
+    logCounter++;
+    console.log(`${LOG_PREFIX} #${logCounter}`, ...args);
+}
+
+function logError(...args) {
+    if (!DEBUG) return;
+    logCounter++;
+    console.error(`${LOG_PREFIX} #${logCounter} [ERREUR]`, ...args);
+}
+
+function logWarn(...args) {
+    if (!DEBUG) return;
+    logCounter++;
+    console.warn(`${LOG_PREFIX} #${logCounter} [ATTENTION]`, ...args);
+}
+
+function group(label) {
+    if (!DEBUG) return;
+    console.group(`${LOG_PREFIX} ▼ ${label}`);
+}
+
+function groupEnd() {
+    if (!DEBUG) return;
+    console.groupEnd();
+}
+
+
+/* =========================================
+   CLASSE PRINCIPALE
+========================================= */
 
 export class BallotForm {
 
+    // Pages de navigation.
     static HOME_PAGE = "../../../index.html";
     static NEXT_PAGE = "registre.html";
+
+    // Délais.
     static SAVE_DELAY = 900;
     static REDIRECT_DELAY = 1200;
 
-    #t;
+
+    /* =====================================
+       ATTRIBUTS DE LA CLASSE
+    ===================================== */
+
+    #translator;
     #toaster;
     #validator;
     #draft;
     #choices;
 
-    #el = {};
+    #elements = {};
     #spinner;
 
+    // Champs déjà utilisés par l'utilisateur.
     #touched = new Set();
+
+    // Erreurs détectées dans le formulaire.
     #errors = {};
 
+    // État du formulaire.
     #loading = false;
+
+    // Type de scrutin par défaut.
     #type = "single";
 
-    constructor({
-        translator,
-        toaster,
-        validator = new BallotValidator(),
-        draft = new BallotDraft()
-    }) {
-        this.#t = translator;
-        this.#toaster = toaster;
-        this.#validator = validator;
-        this.#draft = draft;
 
+    /* =====================================
+       CONSTRUCTEUR
+    ===================================== */
+
+    constructor(options) {
+
+        group("constructeur");
+
+        log("Options reçues :", {
+            translator: Boolean(options.translator),
+            toaster: Boolean(options.toaster),
+            validator: Boolean(options.validator),
+            draft: Boolean(options.draft)
+        });
+
+        // Récupération des dépendances.
+        this.#translator = options.translator;
+        this.#toaster = options.toaster;
+
+        // Création du validateur si aucun n'est fourni.
+        this.#validator = options.validator || new BallotValidator();
+
+        // Création du gestionnaire de brouillon.
+        this.#draft = options.draft || new BallotDraft();
+
+        log("Validateur :", this.#validator.constructor.name);
+        log("Brouillon :", this.#draft.constructor.name);
+
+
+        // Création de la liste des choix.
         this.#choices = new ChoiceList({
-            translator,
-            toaster,
-            onChange: touched => {
+
+            translator: this.#translator,
+
+            toaster: this.#toaster,
+
+            // Cette fonction est appelée lorsque la liste change.
+            onChange: (touched) => {
+
+                log("ChoiceList.onChange, touched =", touched);
+
                 if (touched) {
                     this.#touched.add("choices");
+                    log("Champ 'choices' marqué comme touché. Set =", [...this.#touched]);
                 }
 
+                // Actualiser le formulaire.
                 this.refresh();
             }
         });
+
+        log("ChoiceList créée");
+
+        groupEnd();
     }
 
-    // =========================================
-    // INITIALISATION
-    // =========================================
+
+    /* =====================================
+       1. INITIALISATION
+    ===================================== */
 
     init() {
-/*
-        IDS.forEach(id => {
-            this.#el[id] = document.getElementById(id);
-        });
 
-        // Vérification des éléments indispensables
-        const missing = IDS.filter(id => !this.#el[id]);
+        group("init()");
+        log("Démarrage de l'initialisation");
 
-        if (missing.length) {
-            throw new Error(
-                `BallotForm : éléments HTML introuvables : ${missing.join(", ")}`
-            );
-        }
-*/
-        //this.#spinner = this.#el.nextBtn.querySelector(".spinner");
+        // Récupérer les éléments HTML.
+        this.#getElements();
+        log("Éléments HTML récupérés :", Object.keys(this.#elements).length);
 
-       /* if (!this.#spinner) {
-            throw new Error("BallotForm : élément .spinner introuvable.");
-        }*/
+        // Vérifier que les éléments HTML existent.
+        this.#checkElements();
+        log("Tous les éléments HTML sont présents");
 
-        // Date minimale
-        const d = new Date();
+        // Récupérer le spinner.
+        this.#spinner = this.#elements.nextBtn.querySelector(".spinner");
 
-        this.#el.endDate.min =
-            `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-
-        // Récupération du brouillon
-        const saved = this.#draft.restore();
-
-        if (saved) {
-            this.#fill(saved);
-        } else {
-            this.#choices.load([{}, {}]);
+        if (!this.#spinner) {
+            logError("Spinner introuvable dans nextBtn");
+            throw new Error("Élément spinner introuvable.");
         }
 
-        this.#choices.init().render();
+        log("Spinner trouvé :", this.#spinner);
 
-        this.#bind();
+        // Définir la date minimale.
+        this.#setMinimumDate();
+        log("Date minimale définie :", this.#elements.endDate.min);
 
+        // Restaurer les anciennes données.
+        this.#restoreDraft();
+
+        // Initialiser la liste des choix.
+        log("Initialisation de ChoiceList...");
+        this.#choices.init();
+
+        log("Rendu de ChoiceList...");
+        this.#choices.render();
+        log("Nombre de choix après rendu :", this.#choices.count);
+
+        // Écouter les événements du formulaire.
+        this.#bindEvents();
+
+        // Appliquer le type de scrutin.
         this.#applyType(this.#type);
 
+        // Actualiser l'affichage.
         this.refresh();
+
+        log("Initialisation terminée");
+
+        groupEnd();
 
         return this;
     }
 
-    // =========================================
-    // RESTAURATION DU BROUILLON
-    // =========================================
 
-    #fill(d) {
+    // Récupérer les éléments HTML à partir de leurs identifiants.
+    #getElements() {
 
-        const el = this.#el;
+        log("Récupération des éléments par ID :", IDS);
 
-        el.title.value = d.title || "";
-        el.desc.value = d.description || "";
+        for (const id of IDS) {
 
+            this.#elements[id] = document.getElementById(id);
+
+            if (!this.#elements[id]) {
+                logWarn(`Élément #${id} introuvable`);
+            }
+        }
+    }
+
+
+    // Vérifier que tous les éléments HTML sont présents.
+    #checkElements() {
+
+        const missingElements = [];
+
+        for (const id of IDS) {
+
+            if (!this.#elements[id]) {
+                missingElements.push(id);
+            }
+        }
+
+        if (missingElements.length > 0) {
+
+            logError("Éléments HTML manquants :", missingElements);
+
+            throw new Error(
+                "Éléments HTML introuvables : " +
+                missingElements.join(", ")
+            );
+        }
+
+        log("Vérification des éléments : OK");
+    }
+
+
+    // Définir la date du jour comme date minimale.
+    #setMinimumDate() {
+
+        const today = new Date();
+
+        const year = today.getFullYear();
+        const month = pad(today.getMonth() + 1);
+        const day = pad(today.getDate());
+
+        this.#elements.endDate.min = `${year}-${month}-${day}`;
+
+        log("Date minimale :", this.#elements.endDate.min);
+    }
+
+
+    /* =====================================
+       2. RESTAURATION DU BROUILLON
+    ===================================== */
+
+    #restoreDraft() {
+
+        group("restoreDraft()");
+
+        // Récupérer les données sauvegardées.
+        const savedData = this.#draft.restore();
+
+        log("Données restaurées :", savedData);
+
+        if (savedData) {
+
+            log("Remplissage du formulaire depuis le brouillon");
+
+            // Remplir le formulaire avec les anciennes données.
+            this.#fillForm(savedData);
+
+        } else {
+
+            log("Aucun brouillon, création de 2 choix vides par défaut");
+
+            // Créer deux choix vides par défaut.
+            this.#choices.load([{}, {}]);
+        }
+
+        groupEnd();
+    }
+
+
+    // Remplir les champs du formulaire.
+    #fillForm(data) {
+
+        group("fillForm()");
+
+        log("Données à injecter :", data);
+
+        const el = this.#elements;
+
+        el.title.value = data.title || "";
+        el.desc.value = data.description || "";
+
+        log("Titre :", el.title.value);
+        log("Description :", el.desc.value);
+
+
+        // Restaurer le type de scrutin.
         const radio = document.querySelector(
-            `input[name="type"][value="${d.type}"]`
+            `input[name="type"][value="${data.type}"]`
         );
 
         if (radio) {
+
             radio.checked = true;
-            this.#type = d.type;
+
+            this.#type = data.type;
+
+            log("Type restauré :", this.#type);
+
+        } else {
+
+            logWarn("Radio de type introuvable pour :", data.type);
         }
 
-        if (d.maxChoices) {
-            el.maxChoices.value = d.maxChoices;
+
+        // Restaurer le nombre maximal de choix.
+        if (data.maxChoices) {
+
+            el.maxChoices.value = data.maxChoices;
+
+            log("MaxChoices :", el.maxChoices.value);
         }
 
-        if (d.weighting?.defaultWeight) {
-            el.defaultWeight.value = d.weighting.defaultWeight;
+
+        // Restaurer le poids par défaut.
+        if (data.weighting && data.weighting.defaultWeight) {
+
+            el.defaultWeight.value = data.weighting.defaultWeight;
+
+            log("DefaultWeight :", el.defaultWeight.value);
         }
 
-        if (d.endAt) {
 
-            const end = new Date(d.endAt);
+        // Restaurer la date et l'heure.
+        if (data.endAt) {
 
-            el.endDate.value =
-                `${end.getFullYear()}-${pad(end.getMonth() + 1)}-${pad(end.getDate())}`;
+            const endDate = new Date(data.endAt);
 
-            el.endTime.value =
-                `${pad(end.getHours())}:${pad(end.getMinutes())}`;
+            log("endAt parsé :", endDate);
+
+            const year = endDate.getFullYear();
+            const month = pad(endDate.getMonth() + 1);
+            const day = pad(endDate.getDate());
+
+            const hours = pad(endDate.getHours());
+            const minutes = pad(endDate.getMinutes());
+
+            el.endDate.value = `${year}-${month}-${day}`;
+
+            el.endTime.value = `${hours}:${minutes}`;
+
+            log("Date :", el.endDate.value, "Heure :", el.endTime.value);
         }
 
-        this.#choices.load(d.choices);
+
+        // Restaurer les propositions.
+        log("Chargement des choix :", data.choices);
+
+        this.#choices.load(data.choices);
+
+        groupEnd();
     }
 
-    // =========================================
-    // RÉCUPÉRATION DES VALEURS
-    // =========================================
 
-    #values() {
+    /* =====================================
+       3. RÉCUPÉRATION DES VALEURS
+    ===================================== */
 
-        const el = this.#el;
+    #getFormValues() {
 
-        return {
+        const el = this.#elements;
+
+        // Récupérer toutes les informations saisies.
+        const values = {
+
             title: el.title.value,
+
             description: el.desc.value,
+
             type: this.#type,
 
             endDate: el.endDate.value,
+
             endTime: el.endTime.value,
 
             maxChoices: el.maxChoices.value,
+
             defaultWeight: el.defaultWeight.value,
 
             labels: this.#choices.labels,
+
             choices: this.#choices.items
         };
+
+        log("Valeurs du formulaire :", values);
+
+        return values;
     }
 
-    // =========================================
-    // ÉVÉNEMENTS
-    // =========================================
 
-    #bind() {
+    /* =====================================
+       4. GESTION DES ÉVÉNEMENTS
+    ===================================== */
 
-        const el = this.#el;
+    #bindEvents() {
 
-        // Changement du type de scrutin
-        document.querySelectorAll('input[name="type"]').forEach(r => {
+        group("bindEvents()");
 
-            r.addEventListener("change", () => {
+        const el = this.#elements;
 
-                this.#applyType(r.value);
+
+        // Écouter le changement de type de scrutin.
+        const radios = document.querySelectorAll('input[name="type"]');
+
+        log(`Radios de type trouvés : ${radios.length}`);
+
+        radios.forEach((radio) => {
+
+            radio.addEventListener("change", () => {
+
+                log("Changement de type :", radio.value);
+
+                this.#applyType(radio.value);
 
                 this.refresh();
             });
         });
 
-        // Champs touchés
-        FIELD_INPUT.forEach(([key, id]) => {
+
+        // Détecter les champs quittés par l'utilisateur.
+        FIELD_INPUT.forEach((field) => {
+
+            const key = field[0];
+            const id = field[1];
 
             el[id].addEventListener("blur", () => {
 
+                log(`Blur sur champ '${key}' (id=${id})`);
+
                 this.#touched.add(key);
+
+                log("Champs touchés :", [...this.#touched]);
 
                 this.refresh();
             });
         });
 
-        // Champs textuels
-        ["title", "desc", "maxChoices", "defaultWeight"].forEach(id => {
 
-            el[id].addEventListener("input", () => this.refresh());
-        });
+        // Écouter les modifications des champs textuels.
+        const textFields = [
+            "title",
+            "desc",
+            "maxChoices",
+            "defaultWeight"
+        ];
 
-        // Date et heure
-        [["date", "endDate"], ["time", "endTime"]].forEach(([key, id]) => {
+        textFields.forEach((id) => {
 
             el[id].addEventListener("input", () => {
 
+                log(`Input sur '${id}'`);
+
+                this.refresh();
+            });
+        });
+
+
+        // Écouter les modifications de la date et de l'heure.
+        const dateFields = [
+            ["date", "endDate"],
+            ["time", "endTime"]
+        ];
+
+        dateFields.forEach((field) => {
+
+            const key = field[0];
+            const id = field[1];
+
+            el[id].addEventListener("input", () => {
+
+                log(`Input sur '${id}' (key='${key}')`);
+
                 this.#touched.add(key);
 
                 this.refresh();
             });
         });
 
-        // Soumission
-        el.ballotForm.addEventListener("submit", ev => this.submit(ev));
 
-        // Annulation
-        el.cancelBtn.addEventListener("click", () => this.#cancel());
+        // Soumission du formulaire.
+        el.ballotForm.addEventListener("submit", (event) => {
 
-        // Confirmation de sortie
+            log("Événement submit déclenché");
+
+            this.submit(event);
+        });
+
+
+        // Annulation du formulaire.
+        el.cancelBtn.addEventListener("click", () => {
+
+            log("Clic sur Annuler");
+
+            this.#cancel();
+        });
+
+
+        // Écouter la fermeture de la boîte de dialogue.
         el.leaveDialog.addEventListener("close", () => {
+
+            log("leaveDialog fermé, returnValue =", el.leaveDialog.returnValue);
 
             if (el.leaveDialog.returnValue === "leave") {
 
+                log("Confirmation de sortie, nettoyage du brouillon");
+
                 this.#draft.clear();
 
+                log("Redirection vers :", BallotForm.HOME_PAGE);
+
                 location.href = BallotForm.HOME_PAGE;
+
+            } else {
+
+                log("Sortie annulée par l'utilisateur");
             }
         });
 
-        // Mise à jour lors du changement de langue
-        new MutationObserver(() => {
 
-            this.#applyType(this.#type);
+        // Observer les changements de langue.
+        this.#observeLanguage();
 
-            this.#choices.refreshLabels();
-
-            this.#el.nextLabel.textContent = this.#t.t(
-                this.#loading ? "actions.loading" : "actions.next"
-            );
-
-            this.refresh();
-
-        }).observe(document.documentElement, {
-            attributes: true,
-            attributeFilter: ["lang"]
-        });
+        groupEnd();
     }
 
-    // =========================================
-    // APPLICATION DU TYPE DE SCRUTIN
-    // =========================================
+
+    /* =====================================
+       5. OBSERVATION DE LA LANGUE
+    ===================================== */
+
+    #observeLanguage() {
+
+        const observer = new MutationObserver(() => {
+
+            log("Changement de langue détecté, lang =", document.documentElement.lang);
+
+            // Actualiser les informations liées au type.
+            this.#applyType(this.#type);
+
+            // Actualiser les textes de la liste des choix.
+            this.#choices.refreshLabels();
+
+            // Actualiser le texte du bouton.
+            if (this.#loading) {
+
+                this.#elements.nextLabel.textContent =
+                    this.#translator.t("actions.loading");
+
+            } else {
+
+                this.#elements.nextLabel.textContent =
+                    this.#translator.t("actions.next");
+            }
+
+            // Actualiser le formulaire.
+            this.refresh();
+        });
+
+
+        // Observer uniquement l'attribut lang du document.
+        observer.observe(document.documentElement, {
+
+            attributes: true,
+
+            attributeFilter: ["lang"]
+        });
+
+        log("MutationObserver de langue installé");
+    }
+
+
+    /* =====================================
+       6. GESTION DU TYPE DE SCRUTIN
+    ===================================== */
 
     #applyType(type) {
 
-        const el = this.#el;
+        log("applyType() appelé avec :", type);
+
+        const el = this.#elements;
 
         this.#type = type;
 
-        el.maxField.hidden = type !== "multiple";
 
-        el.weightField.hidden = type !== "weighted";
+        // Afficher le champ du nombre maximal de choix
+        // uniquement pour le scrutin multiple.
+        const isMultiple = type === "multiple";
+        const isWeighted = type === "weighted";
 
-        el.typeHint.textContent = this.#t.t(
-            `type.${TYPE_HINT[type]}`
+        log(`maxField hidden = ${!isMultiple}, weightField hidden = ${!isWeighted}`);
+
+        if (isMultiple) {
+
+            el.maxField.hidden = false;
+
+        } else {
+
+            el.maxField.hidden = true;
+        }
+
+
+        // Afficher le champ du poids uniquement
+        // pour le scrutin pondéré.
+        if (isWeighted) {
+
+            el.weightField.hidden = false;
+
+        } else {
+
+            el.weightField.hidden = true;
+        }
+
+
+        // Afficher l'explication correspondant au type.
+        const hintKey = TYPE_HINT[type];
+
+        log("Clé de hint :", "type." + hintKey);
+
+        el.typeHint.textContent = this.#translator.t(
+            "type." + hintKey
         );
 
+
+        // Actualiser les informations sur la pondération.
         document.getElementById("hint-weight").textContent =
-            this.#t.t("weight.hint");
+            this.#translator.t("weight.hint");
 
         document.getElementById("weightUnit").textContent =
-            this.#t.t("weight.unit");
+            this.#translator.t("weight.unit");
 
         document.getElementById("weightLabel").textContent =
-            this.#t.t("weight.label");
+            this.#translator.t("weight.label");
     }
 
-    // =========================================
-    // TRADUCTION DES ERREURS
-    // =========================================
 
-    #text(err) {
+    /* =====================================
+       7. TRADUCTION DES ERREURS
+    ===================================== */
 
-        return err ? this.#t.t(err.key, err.vars) : "";
+    #getErrorText(error) {
+
+        if (!error) {
+            return "";
+        }
+
+        const text = this.#translator.t(error.key, error.vars);
+
+        log(`Traduction erreur '${error.key}' →`, text);
+
+        return text;
     }
 
-    // =========================================
-    // AFFICHAGE DES ERREURS
-    // =========================================
+
+    /* =====================================
+       8. AFFICHAGE DES ERREURS
+    ===================================== */
 
     #showError(key) {
 
-        const p = document.getElementById(`err-${key}`);
+        const errorElement = document.getElementById("err-" + key);
 
-        if (!p) return;
+        if (!errorElement) {
 
-        const msg = this.#text(this.#errors[key]);
+            logWarn(`Élément d'erreur introuvable pour la clé : ${key}`);
 
-        const visible = Boolean(msg) && this.#touched.has(key);
-
-        p.hidden = !visible;
-
-        p.querySelector("span").textContent = visible ? msg : "";
-
-        if (key !== "choices") {
-
-            p.closest(".field")
-                ?.querySelectorAll(".control")
-                .forEach(c => c.classList.toggle("is-invalid", visible));
+            return;
         }
 
+
+        // Récupérer le message d'erreur.
+        const message = this.#getErrorText(this.#errors[key]);
+
+
+        // Afficher l'erreur seulement si le champ a été utilisé.
+        let visible = false;
+
+        if (message && this.#touched.has(key)) {
+
+            visible = true;
+        }
+
+        log(`showError('${key}') : message="${message}", touched=${this.#touched.has(key)}, visible=${visible}`);
+
+
+        errorElement.hidden = !visible;
+
+
+        // Afficher le message dans le HTML.
+        const span = errorElement.querySelector("span");
+
+        if (span) {
+
+            if (visible) {
+                span.textContent = message;
+            } else {
+                span.textContent = "";
+            }
+        }
+
+
+        // Ajouter ou retirer le style d'erreur.
+        if (key !== "choices") {
+
+            const field = errorElement.closest(".field");
+
+            if (field) {
+
+                const controls = field.querySelectorAll(".control");
+
+                controls.forEach((control) => {
+
+                    control.classList.toggle("is-invalid", visible);
+                });
+            }
+        }
+
+
+        // Informer les technologies d'assistance
+        // lorsque le titre contient une erreur.
         if (key === "title") {
 
-            this.#el.title.setAttribute(
+            this.#elements.title.setAttribute(
                 "aria-invalid",
                 String(visible)
             );
         }
     }
 
-    // =========================================
-    // ACTUALISATION DU FORMULAIRE
-    // =========================================
+
+    /* =====================================
+       9. ACTUALISATION DU FORMULAIRE
+    ===================================== */
 
     refresh() {
 
-        const el = this.#el;
+        group("refresh()");
 
-        const e = this.#errors = this.#validator.validate(
-            this.#values()
-        );
+        const el = this.#elements;
 
-        const hasErrors = Object.keys(e).length > 0;
 
-        ["title", "max", "weight", "choices", "date", "time"]
-            .forEach(k => this.#showError(k));
+        // Récupérer les valeurs du formulaire.
+        const values = this.#getFormValues();
 
-        const show = this.#touched.has("choices");
+
+        // Vérifier les valeurs avec le validateur.
+        this.#errors = this.#validator.validate(values);
+
+        log("Erreurs retournées par le validateur :", this.#errors);
+
+
+        // Vérifier s'il existe des erreurs.
+        const hasErrors = Object.keys(this.#errors).length > 0;
+
+        log("hasErrors =", hasErrors);
+        log("Champs touchés :", [...this.#touched]);
+
+
+        // Afficher les erreurs des différents champs.
+        const fields = [
+            "title",
+            "max",
+            "weight",
+            "choices",
+            "date",
+            "time"
+        ];
+
+        fields.forEach((key) => {
+
+            this.#showError(key);
+        });
+
+
+        // Vérifier si la liste des choix a été utilisée.
+        const choicesTouched = this.#touched.has("choices");
+
+
+        // Signaler les choix vides.
+        const hasChoiceError = Boolean(this.#errors.choices);
+
+        const isMinimumError =
+            hasChoiceError &&
+            this.#errors.choices.key === "errors.choicesMin";
+
+        log(`choicesTouched=${choicesTouched}, hasChoiceError=${hasChoiceError}, isMinimumError=${isMinimumError}`);
+
 
         this.#choices.markEmpty(
-            show &&
-            Boolean(e.choices) &&
-            e.choices.key !== "errors.choicesMin"
+            choicesTouched &&
+            hasChoiceError &&
+            !isMinimumError
         );
 
+
+        // Ajouter une classe CSS en cas d'erreur.
         el.choicesCount.classList.toggle(
             "is-error",
-            show && Boolean(e.choices)
+            choicesTouched && hasChoiceError
         );
 
-        const n = this.#choices.count;
 
-        el.choicesCount.textContent = this.#t.t(
+        // Compter les propositions.
+        const numberOfChoices = this.#choices.count;
+
+        log("Nombre de choix :", numberOfChoices);
+
+
+        // Afficher le nombre de propositions.
+        el.choicesCount.textContent = this.#translator.t(
             "choices.count",
             {
-                n,
+                n: numberOfChoices,
                 min: ChoiceList.MIN
             }
         );
 
+        log("Texte choicesCount :", el.choicesCount.textContent);
+
+
+        // Actualiser l'indication du nombre maximal de choix.
+        const maximum = Math.max(numberOfChoices - 1, 1);
+
         document.getElementById("hint-max").textContent =
-            this.#t.t("max.hint", {
-                n: Math.max(n - 1, 1)
+            this.#translator.t("max.hint", {
+                n: maximum
             });
 
+
+        // Afficher le message de validation.
         el.statusValid.hidden = hasErrors || this.#loading;
 
+
+        // Afficher le message d'information.
         el.statusHint.hidden = !(hasErrors || this.#loading);
 
-        el.statusHint.textContent = this.#t.t(
-            this.#loading ? "status.saving" : "status.incomplete"
-        );
 
-        // Ne jamais activer le bouton pendant la sauvegarde
-        //el.nextBtn.disabled = hasErrors || this.#loading;
+        // Choisir le message à afficher.
+        if (this.#loading) {
+
+            el.statusHint.textContent =
+                this.#translator.t("status.saving");
+
+        } else {
+
+            el.statusHint.textContent =
+                this.#translator.t("status.incomplete");
+        }
+
+        log(`statusValid.hidden=${el.statusValid.hidden}, statusHint.hidden=${el.statusHint.hidden}`);
+
+        groupEnd();
     }
 
-    // =========================================
-    // GESTION DU CHARGEMENT
-    // =========================================
 
-    #setLoading(on) {
+    /* =====================================
+       10. GESTION DU CHARGEMENT
+    ===================================== */
 
-        const el = this.#el;
+    #setLoading(isLoading) {
 
-        this.#loading = on;
+        log("setLoading(", isLoading, ")");
 
-        el.formFields.disabled = on;
+        const el = this.#elements;
 
-        el.cancelBtn.disabled = on;
+        // Mettre à jour l'état du formulaire.
+        this.#loading = isLoading;
 
-        this.#spinner.hidden = !on;
 
-        el.nextArrow.hidden = on;
+        // Désactiver les champs pendant la sauvegarde.
+        el.formFields.disabled = isLoading;
 
-       // el.nextBtn.classList.toggle("is-loading", on);
+        el.cancelBtn.disabled = isLoading;
 
-        //el.nextBtn.setAttribute("aria-busy", String(on));
 
-        el.nextLabel.textContent = this.#t.t(
-            on ? "actions.loading" : "actions.next"
-        );
+        // Afficher ou cacher le spinner.
+        this.#spinner.hidden = !isLoading;
 
+
+        // Cacher la flèche pendant le chargement.
+        el.nextArrow.hidden = isLoading;
+
+
+        // Modifier le texte du bouton.
+        if (isLoading) {
+
+            el.nextLabel.textContent =
+                this.#translator.t("actions.loading");
+
+        } else {
+
+            el.nextLabel.textContent =
+                this.#translator.t("actions.next");
+        }
+
+        log("nextLabel =", el.nextLabel.textContent);
+
+
+        // Actualiser l'affichage.
         this.refresh();
     }
 
-    // =========================================
-    // FOCUS SUR LA PREMIÈRE ERREUR
-    // =========================================
+
+    /* =====================================
+       11. FOCUS SUR LA PREMIÈRE ERREUR
+    ===================================== */
 
     #focusFirstError() {
 
-        const hit = FIELD_INPUT.find(([k]) => this.#errors[k]);
+        log("focusFirstError()");
 
-        if (hit) {
-            this.#el[hit[1]].focus();
+        // Chercher le premier champ qui contient une erreur.
+        let firstError = null;
+
+        for (const field of FIELD_INPUT) {
+
+            const key = field[0];
+            const id = field[1];
+
+            if (this.#errors[key]) {
+
+                firstError = id;
+
+                log(`Première erreur trouvée sur '${key}' → id=${id}`);
+
+                break;
+            }
+        }
+
+
+        // Donner le focus au premier champ incorrect.
+        if (firstError) {
+
+            this.#elements[firstError].focus();
+
+            log("Focus donné à :", firstError);
+
         } else {
+
+            // Si l'erreur concerne les choix,
+            // donner le focus au premier choix.
+            log("Pas d'erreur de champ, focus sur le premier choix");
+
             this.#choices.focusFirst();
         }
     }
 
-    // =========================================
-    // SOUMISSION DU BULLETIN
-    // =========================================
 
-    async submit(ev) {
+    /* =====================================
+       12. SOUMISSION DU FORMULAIRE
+    ===================================== */
 
-        ev.preventDefault();
+    async submit(event) {
 
-        // Empêcher les soumissions multiples
-        if (this.#loading) return;
+        group("submit()");
 
-        // Tous les champs deviennent touchés
-        [
+        // Empêcher le rechargement de la page.
+        event.preventDefault();
+
+        log("Soumission interceptée");
+
+
+        // Empêcher plusieurs soumissions simultanées.
+        if (this.#loading) {
+
+            logWarn("Soumission bloquée : chargement déjà en cours");
+
+            groupEnd();
+
+            return;
+        }
+
+
+        // Considérer tous les champs comme utilisés.
+        const fields = [
             "title",
             "date",
             "time",
             "max",
             "weight",
             "choices"
-        ].forEach(k => this.#touched.add(k));
+        ];
 
+        fields.forEach((key) => {
+
+            this.#touched.add(key);
+        });
+
+        log("Tous les champs marqués comme touchés :", [...this.#touched]);
+
+
+        // Vérifier une nouvelle fois le formulaire.
         this.refresh();
 
-        // Vérification des erreurs
-        if (Object.keys(this.#errors).length) {
 
-            return this.#focusFirstError();
+        // Arrêter si des erreurs existent.
+        const hasErrors = Object.keys(this.#errors).length > 0;
+
+        log("hasErrors après refresh :", hasErrors, this.#errors);
+
+        if (hasErrors) {
+
+            logWarn("Formulaire invalide, focus sur la première erreur");
+
+            this.#focusFirstError();
+
+            groupEnd();
+
+            return;
         }
 
-        // Vérification de la connexion
+
+        // Vérifier la connexion Internet.
         if (!navigator.onLine) {
 
-            return this.#toaster.error(
-                this.#t.t("toast.offline")
+            logWarn("Hors ligne, impossible de sauvegarder");
+
+            this.#toaster.error(
+                this.#translator.t("toast.offline")
             );
+
+            groupEnd();
+
+            return;
         }
+
+
+        // Activer le mode chargement.
+        log("Passage en mode chargement");
 
         this.#setLoading(true);
 
-        let ok = false;
+
+        let saved = false;
+
 
         try {
 
-            // Simulation du délai de sauvegarde
-            await new Promise(resolve =>
-                setTimeout(resolve, BallotForm.SAVE_DELAY)
-            );
+            // Attendre avant la sauvegarde.
+            log(`Attente de ${BallotForm.SAVE_DELAY} ms avant sauvegarde...`);
 
-            // Construction des données
-            const data = this.#draft.build(
-                this.#values()
-            );
+            await new Promise((resolve) => {
 
-            // Sauvegarde du brouillon
-            ok = await this.#draft.save(data);
+                setTimeout(resolve, BallotForm.SAVE_DELAY);
+            });
+
+            log("Délai écoulé, récupération des valeurs");
+
+
+            // Récupérer les données du formulaire.
+            const values = this.#getFormValues();
+
+
+            // Construire les données à sauvegarder.
+            const data = this.#draft.build(values);
+
+            log("Données construites pour la sauvegarde :", data);
+
+
+            // Sauvegarder le brouillon.
+            saved = await this.#draft.save(data);
+
+            log("Résultat de save() :", saved);
+
 
         } catch (error) {
 
-            console.error(
+            // Afficher l'erreur dans la console.
+            logError(
                 "Erreur lors de la sauvegarde du bulletin :",
                 error
             );
 
+            logError("Stack :", error?.stack);
+
+
+            // Informer l'utilisateur.
             this.#toaster.error(
-                this.#t.t("toast.saveError")
+                this.#translator.t("toast.saveError")
             );
+
+            groupEnd();
 
             return;
 
+
         } finally {
 
-            // Toujours arrêter le spinner
+            // Désactiver le chargement dans tous les cas.
+            log("Désactivation du mode chargement");
+
             this.#setLoading(false);
         }
 
-        // Vérification du résultat
-        if (!ok) {
 
-            return this.#toaster.error(
-                this.#t.t("toast.saveError")
+        // Vérifier si la sauvegarde a réussi.
+        if (!saved) {
+
+            logWarn("Sauvegarde échouée (saved=false)");
+
+            this.#toaster.error(
+                this.#translator.t("toast.saveError")
             );
+
+            groupEnd();
+
+            return;
         }
 
-        // Succès
+
+        // Informer l'utilisateur du succès.
+        log("Sauvegarde réussie, toast succès");
+
         this.#toaster.success(
-            this.#t.t("toast.saved")
+            this.#translator.t("toast.saved")
         );
 
-        // Redirection
+
+        // Rediriger vers la page suivante.
+        log(`Redirection vers ${BallotForm.NEXT_PAGE} dans ${BallotForm.REDIRECT_DELAY} ms`);
+
         setTimeout(() => {
 
             location.href = BallotForm.NEXT_PAGE;
 
         }, BallotForm.REDIRECT_DELAY);
+
+        groupEnd();
     }
 
-    // =========================================
-    // ANNULATION
-    // =========================================
+
+    /* =====================================
+       13. ANNULATION DU FORMULAIRE
+    ===================================== */
 
     #cancel() {
 
-        const v = this.#values();
+        group("#cancel()");
 
-        const dirty =
-            v.title.trim() ||
-            v.description.trim() ||
-            v.endDate ||
-            v.endTime ||
-            v.labels.some(l => l.trim());
+        // Récupérer les valeurs actuelles.
+        const values = this.#getFormValues();
 
-        if (!dirty) {
+        log("Valeurs au moment de l'annulation :", values);
+
+
+        // Vérifier si l'utilisateur a commencé à remplir le formulaire.
+        let hasData = false;
+
+
+        if (values.title.trim() !== "") {
+
+            hasData = true;
+
+            log("Titre non vide");
+        }
+
+        if (values.description.trim() !== "") {
+
+            hasData = true;
+
+            log("Description non vide");
+        }
+
+        if (values.endDate !== "") {
+
+            hasData = true;
+
+            log("Date non vide");
+        }
+
+        if (values.endTime !== "") {
+
+            hasData = true;
+
+            log("Heure non vide");
+        }
+
+
+        // Vérifier si au moins une proposition contient du texte.
+        for (const label of values.labels) {
+
+            if (label.trim() !== "") {
+
+                hasData = true;
+
+                log("Label non vide :", label);
+
+                break;
+            }
+        }
+
+        log("hasData =", hasData);
+
+
+        // Si aucune donnée n'a été saisie,
+        // retourner directement à l'accueil.
+        if (!hasData) {
+
+            log("Aucune donnée saisie, retour direct à l'accueil :", BallotForm.HOME_PAGE);
 
             location.href = BallotForm.HOME_PAGE;
 
-        } else {
+            groupEnd();
 
-            this.#el.leaveDialog.showModal();
+            return;
         }
+
+
+        // Sinon demander une confirmation.
+        log("Ouverture de la boîte de dialogue de confirmation");
+
+        this.#elements.leaveDialog.showModal();
+
+        groupEnd();
     }
+
 }
 
-// =========================================
-// FONCTION D'INITIALISATION
-// =========================================
 
-export default function init({
-    storage,
-    translator,
-    toaster
-}) {
+/* =========================================
+   14. FONCTION D'INITIALISATION
+========================================= */
 
-    return new BallotForm({
-        translator,
-        toaster,
-        draft: new BallotDraft(storage)
-    }).init();
+export default function init(options) {
+
+    group("init() (fonction exportée)");
+
+    log("Options reçues :", {
+        translator: Boolean(options?.translator),
+        toaster: Boolean(options?.toaster),
+        storage: options?.storage
+    });
+
+    // Créer le gestionnaire de brouillon.
+    const draft = new BallotDraft(options.storage);
+
+    log("BallotDraft créé");
+
+
+    // Créer le formulaire et l'initialiser.
+    const ballotForm = new BallotForm({
+
+        translator: options.translator,
+
+        toaster: options.toaster,
+
+        draft: draft
+
+    });
+
+    log("BallotForm créé");
+
+
+    const result = ballotForm.init();
+
+    log("init() terminé, retour =", result);
+
+    groupEnd();
+
+    return result;
 }

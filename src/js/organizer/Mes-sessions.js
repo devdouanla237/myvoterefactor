@@ -6,7 +6,7 @@
  * Identifiants utilisés dans la page : organizerId, newElection, emptyState, sessionList.
  */
 
-import { SessionStore } from "./sessionStore.js";
+import { SessionStore } from "./SessionStore.js";
 import { loadElection, removeElection, removeKey } from "./sessionData.js";
 
 // Pages à adapter si vos fichiers ont un autre nom

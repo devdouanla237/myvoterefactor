@@ -19,7 +19,7 @@
 import { generateKeyPair } from "../crypto/keys.js";
 import { Election } from "../election/Election.js";
 import { generateSalt, buildVoters } from "../election/tokenHash.js";
-import { SessionStore } from "./sessionStore.js";
+import { SessionStore } from "./SessionStore.js";
 import { saveElection, saveKey, removeElection, removeKey } from "./sessionData.js";
 
 

@@ -396,6 +396,42 @@ export const I18N = {
             },
         },
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+        lancement: {
+    page: { title: 'Lancement de la session · P2P-VoteEngine' },
+    header: { logoAria: 'P2P-VoteEngine, accueil', languageAria: 'Langue', themeAria: 'Thème' },
+    title: 'Lancement de la session',
+    lead: 'Générez les clés, préparez le scrutin et ouvrez la session aux électeurs.',
+    step: { aria: 'Progression', 1: 'Scrutin', 2: 'Registre', 3: 'Lancement', compact: 'Étape 3 sur 3 · Lancement' },
+    recap: { title: 'Récapitulatif', ballot: 'Scrutin', type: 'Type', end: 'Fin du vote', choices: 'Choix', voters: 'Électeurs autorisés' },
+    launch: { title: 'Préparation' },
+    task: { keys: 'Générer les clés RSA', election: 'Préparer le scrutin', network: 'Ouvrir la session' },
+    status: { ready: 'Prêt à démarrer. La clé privée reste sur cet appareil.' },
+    actions: { back: 'Retour', launch: 'Démarrer la session' },
+    live: {
+        title: 'Session ouverte',
+        intro: 'Communiquez le Session ID aux électeurs, avec leur jeton personnel. Gardez cette page ouverte : elle héberge la session.',
+        copy: 'Copier',
+        peers: 'Électeurs connectés',
+        fingerprint: 'Empreinte du scrutin',
+        fingerprintHint: "Les électeurs peuvent comparer cette empreinte pour vérifier qu'ils ont le bon scrutin.",
+        backup: 'Sauvegarder la clé privée',
+        sessions: 'Mes sessions'
+    }
+},
+
     },
 
 
@@ -835,6 +871,31 @@ export const I18N = {
             weightRequired: 'The weight is required.',
             weightInvalid: 'The weight must be a whole number of 1 or more.'
         }
+    },
+
+
+
+    lancement: {
+    page: { title: 'Launch the session · P2P-VoteEngine' },
+    header: { logoAria: 'P2P-VoteEngine, home', languageAria: 'Language', themeAria: 'Theme' },
+    title: 'Launch the session',
+    lead: 'Generate the keys, prepare the ballot and open the session to voters.',
+    step: { aria: 'Progress', 1: 'Ballot', 2: 'Register', 3: 'Launch', compact: 'Step 3 of 3 · Launch' },
+    recap: { title: 'Summary', ballot: 'Ballot', type: 'Type', end: 'Voting ends', choices: 'Choices', voters: 'Authorized voters' },
+    launch: { title: 'Preparation' },
+    task: { keys: 'Generate the RSA keys', election: 'Prepare the ballot', network: 'Open the session' },
+    status: { ready: 'Ready to start. The private key stays on this device.' },
+    actions: { back: 'Back', launch: 'Start the session' },
+    live: {
+        title: 'Session open',
+        intro: 'Give voters the Session ID together with their personal token. Keep this page open: it hosts the session.',
+        copy: 'Copy',
+        peers: 'Connected voters',
+        fingerprint: 'Ballot fingerprint',
+        fingerprintHint: 'Voters can compare this fingerprint to check they received the right ballot.',
+        backup: 'Back up the private key',
+        sessions: 'My sessions'
     }
+},
 }
 }
