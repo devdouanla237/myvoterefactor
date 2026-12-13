@@ -24,7 +24,9 @@ import { network, hostSession } from "../NetworkManager/host.js";
 import { startMesh } from "../NetworkManager/mesh.js";
 import { RegistryVault } from "../organizer/RegistryVault.js"; import { SessionStore } from "./SessionStore.js";          // adapter si le fichier est dans organizer/
 import { generateSalt, buildVoters } from "./tokenHash.js";
-
+import { startSync } from "../NetworkManager/sync.js";
+import { Ledger } from "../ledger/Ledger.js";
+import { BlockValidator } from "../ledger/BlockValidator.js";
 const DRAFT_KEY = "p2pve.ballotDraft";
 const keysKey = id => `p2pve.keys.${id}`;
 const electionKey = id => `p2pve.election.${id}`;
@@ -99,7 +101,8 @@ class LaunchPage {
     #mesh = null;
     #launched = false;
     #lastTaskState = {};
-
+#ledger = null;
+#sync = null;
     async init() {
         this.#draft = this.#readDraft();
         this.#session = this.#store.get(new URLSearchParams(location.search).get("session"));
@@ -340,12 +343,19 @@ class LaunchPage {
 
         // ELECTION_REQUEST / ELECTION_INFO doivent exister dans router.js (voir ElectionInfoSync)
         let broadcast = true;
-        try {
-            new ElectionInfoSync({ election: this.#election }).start();
-        } catch (error) {
-            broadcast = false;
-            console.warn("[lancement] ElectionInfoSync indisponible :", error.message);
-        }
+        // Registre de l'hôte + réponse aux LEDGER_REQUEST
+this.#ledger = new Ledger({
+    validator: new BlockValidator({ isAuthorized: h => this.#election.isAuthorized(h) })
+});
+this.#sync = startSync({ ledger: this.#ledger, mesh: this.#mesh });
+console.log("[lancement] LedgerSync démarré | blocs =", this.#ledger.getLength());
+
+try {
+    new ElectionInfoSync({ election: this.#election }).start();
+} catch (error) {
+    broadcast = false;
+    console.warn("[lancement] ElectionInfoSync indisponible :", error.message);
+}
 
         this.#store.setStatus(id, "ouverte");
         this.#setTask("network", broadcast ? "done" : "warning", broadcast ? "networkDone" : "networkWarn");

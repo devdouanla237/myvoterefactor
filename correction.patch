@@ -1,0 +1,1185 @@
+diff --git a/src/js/shared/I8n.js b/src/js/shared/I8n.js
+index f98e425..2ecb427 100644
+--- a/src/js/shared/I8n.js
++++ b/src/js/shared/I8n.js
+@@ -3,6 +3,51 @@ export const I18N = {
+         // =========================================
+         // REJOINDRE UNE SESSION
+         // =========================================
++        vote: {
++            page:
++            {
++                title: 'Voter – P2P-VoteEngine'
++
++            },
++            header: {
++                logoAria: 'P2P-VoteEngine, accueil', languageAria: 'Langue',
++                themeAria: 'Thème',
++                changeTheme: 'Changer de thème'
++            },
++            status:
++            {
++                loading: 'Préparation du scrutin…'
++
++            },
++            actions:
++            {
++                vote: 'Voter', back: "← Retour à l'accueil"
++
++            },
++            vote: {
++
++                privacy: 'Votre bulletin est chiffré dans votre navigateur avant tout envoi.'
++            },
++            receipt: {
++                title: 'Vote enregistré',
++                text: 'Conservez ce reçu : il permet de retrouver votre bulletin dans le registre, sans révéler votre choix.',
++                copy: 'Copier',
++                download: 'Télécharger'
++            }
++        },
++
++
++
++
++
++
++
++
++
++
++
++
++
+         'join-session': {
+             page: {
+                 title: 'Rejoindre une session – P2P-VoteEngine'
+@@ -410,27 +455,27 @@ export const I18N = {
+ 
+ 
+         lancement: {
+-    page: { title: 'Lancement de la session · P2P-VoteEngine' },
+-    header: { logoAria: 'P2P-VoteEngine, accueil', languageAria: 'Langue', themeAria: 'Thème' },
+-    title: 'Lancement de la session',
+-    lead: 'Générez les clés, préparez le scrutin et ouvrez la session aux électeurs.',
+-    step: { aria: 'Progression', 1: 'Scrutin', 2: 'Registre', 3: 'Lancement', compact: 'Étape 3 sur 3 · Lancement' },
+-    recap: { title: 'Récapitulatif', ballot: 'Scrutin', type: 'Type', end: 'Fin du vote', choices: 'Choix', voters: 'Électeurs autorisés' },
+-    launch: { title: 'Préparation' },
+-    task: { keys: 'Générer les clés RSA', election: 'Préparer le scrutin', network: 'Ouvrir la session' },
+-    status: { ready: 'Prêt à démarrer. La clé privée reste sur cet appareil.' },
+-    actions: { back: 'Retour', launch: 'Démarrer la session' },
+-    live: {
+-        title: 'Session ouverte',
+-        intro: 'Communiquez le Session ID aux électeurs, avec leur jeton personnel. Gardez cette page ouverte : elle héberge la session.',
+-        copy: 'Copier',
+-        peers: 'Électeurs connectés',
+-        fingerprint: 'Empreinte du scrutin',
+-        fingerprintHint: "Les électeurs peuvent comparer cette empreinte pour vérifier qu'ils ont le bon scrutin.",
+-        backup: 'Sauvegarder la clé privée',
+-        sessions: 'Mes sessions'
+-    }
+-},
++            page: { title: 'Lancement de la session · P2P-VoteEngine' },
++            header: { logoAria: 'P2P-VoteEngine, accueil', languageAria: 'Langue', themeAria: 'Thème' },
++            title: 'Lancement de la session',
++            lead: 'Générez les clés, préparez le scrutin et ouvrez la session aux électeurs.',
++            step: { aria: 'Progression', 1: 'Scrutin', 2: 'Registre', 3: 'Lancement', compact: 'Étape 3 sur 3 · Lancement' },
++            recap: { title: 'Récapitulatif', ballot: 'Scrutin', type: 'Type', end: 'Fin du vote', choices: 'Choix', voters: 'Électeurs autorisés' },
++            launch: { title: 'Préparation' },
++            task: { keys: 'Générer les clés RSA', election: 'Préparer le scrutin', network: 'Ouvrir la session' },
++            status: { ready: 'Prêt à démarrer. La clé privée reste sur cet appareil.' },
++            actions: { back: 'Retour', launch: 'Démarrer la session' },
++            live: {
++                title: 'Session ouverte',
++                intro: 'Communiquez le Session ID aux électeurs, avec leur jeton personnel. Gardez cette page ouverte : elle héberge la session.',
++                copy: 'Copier',
++                peers: 'Électeurs connectés',
++                fingerprint: 'Empreinte du scrutin',
++                fingerprintHint: "Les électeurs peuvent comparer cette empreinte pour vérifier qu'ils ont le bon scrutin.",
++                backup: 'Sauvegarder la clé privée',
++                sessions: 'Mes sessions'
++            }
++        },
+ 
+     },
+ 
+@@ -501,15 +546,44 @@ export const I18N = {
+ 
+ 
+ 
+-        // =============================================
+-        // ANGLAIS
+-        // =============================================
++    // =============================================
++    // ANGLAIS
++    // =============================================
+     en: {
+         // =========================================
+         // JOIN A SESSION
+         // =========================================
+ 
++        vote: {
++            page: {
++                title: 'Vote – P2P-VoteEngine'
++            },
++            header: {
++                logoAria: 'P2P-VoteEngine, home',
++                languageAria: 'Language',
++                themeAria: 'Theme',
++                changeTheme: 'Change theme'
++            },
++            status: {
++                loading: 'Preparing the election…'
++            },
++            actions:
++            {
++                vote: 'Vote',
++                back: '← Back to home'
+ 
++            },
++            vote: {
++                privacy: 'Your ballot is encrypted in your browser before being sent.'
++            },
++            receipt:
++            {
++                title: 'Vote recorded',
++                text: 'Keep this receipt: it lets you find your ballot in the ledger without revealing your choice.',
++                copy: 'Copy',
++                download: 'Download'
++            }
++        },
+         page: {
+             title: 'Join a session – P2P-VoteEngine'
+         },
+@@ -554,348 +628,348 @@ export const I18N = {
+             retry: 'Retry',
+             back: '← Back to home'
+         }
+-   ,
++        ,
+ 
+-    // =========================================
+-    // HOME PAGE
+-    // =========================================
+-    index: {
+-        badge: 'No central server · RSA-OAEP encryption',
+-
+-        title: 'Vote with confidence, directly between browsers.',
++        // =========================================
++        // HOME PAGE
++        // =========================================
++        index: {
++            badge: 'No central server · RSA-OAEP encryption',
+ 
+-        text: 'Real-time electronic voting platform: encrypted ballots, one token = one vote, results verifiable by everyone. No central database.',
++            title: 'Vote with confidence, directly between browsers.',
+ 
+-        orgTag: '1 · Election management',
+-        orgTitle: "I'm an organizer",
+-        orgText: 'Create an election, load the authorized tokens, generate RSA keys and run the vote live.',
++            text: 'Real-time electronic voting platform: encrypted ballots, one token = one vote, results verifiable by everyone. No central database.',
+ 
+-        orgList: [
+-            'Create the election and its choices',
+-            'Load the token register',
+-            'Generate keys and start the session'
+-        ],
++            orgTag: '1 · Election management',
++            orgTitle: "I'm an organizer",
++            orgText: 'Create an election, load the authorized tokens, generate RSA keys and run the vote live.',
+ 
+-        orgBtn: 'Create an election',
++            orgList: [
++                'Create the election and its choices',
++                'Load the token register',
++                'Generate keys and start the session'
++            ],
+ 
+-        voterTag: '2 · Voter area',
+-        voterTitle: "I'm a voter",
+-        voterText: 'Join a session with its Session ID and your token, vote confidentially and keep your receipt.',
++            orgBtn: 'Create an election',
+ 
+-        voterList: [
+-            'Enter the Session ID and your token',
+-            'Vote: ballot encrypted in your browser',
+-            'Get a verification fingerprint'
+-        ],
++            voterTag: '2 · Voter area',
++            voterTitle: "I'm a voter",
++            voterText: 'Join a session with its Session ID and your token, vote confidentially and keep your receipt.',
+ 
+-        voterBtn: 'Join a session',
++            voterList: [
++                'Enter the Session ID and your token',
++                'Vote: ballot encrypted in your browser',
++                'Get a verification fingerprint'
++            ],
+ 
+-        g: [
+-            ['Anonymity', 'Ballot encrypted with RSA-OAEP before sending.'],
+-            ['One vote', 'One authorized token = one vote.'],
+-            ['Transparency', 'Shared ledger, verifiable results.']
+-        ],
++            voterBtn: 'Join a session',
+ 
+-        footer: 'ISI3195 · Web Technologies and Programming 1 · Saint Jean Ingénieur',
++            g: [
++                ['Anonymity', 'Ballot encrypted with RSA-OAEP before sending.'],
++                ['One vote', 'One authorized token = one vote.'],
++                ['Transparency', 'Shared ledger, verifiable results.']
++            ],
+ 
+-        net: {
+-            online: 'Network ready · 0 peers',
+-            offline: 'Offline'
+-        }
+-    },
++            footer: 'ISI3195 · Web Technologies and Programming 1 · Saint Jean Ingénieur',
+ 
+-    // =========================================
+-    // ADMIN AREA
+-    // =========================================
+-    admin: {
+-        // Accessibility
+-        a11y: {
+-            skip: 'Skip to content'
++            net: {
++                online: 'Network ready · 0 peers',
++                offline: 'Offline'
++            }
+         },
+ 
+-        // Theme
+-        theme: {
+-            aria: 'Theme',
+-            light: 'Light',
+-            dark: 'Dark'
+-        },
++        // =========================================
++        // ADMIN AREA
++        // =========================================
++        admin: {
++            // Accessibility
++            a11y: {
++                skip: 'Skip to content'
++            },
+ 
+-        // Network
+-        net: {
+-            online: 'Connected · {n} peer',
+-            onlineMany: 'Connected · {n} peers',
+-            degraded: 'Degraded network',
+-            offline: 'Disconnected'
+-        },
++            // Theme
++            theme: {
++                aria: 'Theme',
++                light: 'Light',
++                dark: 'Dark'
++            },
+ 
+-        // Navigation
+-        nav: {
+-            aria: 'Breadcrumb',
+-            home: 'Home',
+-            organizer: 'Organizer area'
+-        },
++            // Network
++            net: {
++                online: 'Connected · {n} peer',
++                onlineMany: 'Connected · {n} peers',
++                degraded: 'Degraded network',
++                offline: 'Disconnected'
++            },
+ 
+-        // Header
+-        title: 'Create the ballot',
+-        lead: 'Define the ballot, then load the register of authorized voters.',
++            // Navigation
++            nav: {
++                aria: 'Breadcrumb',
++                home: 'Home',
++                organizer: 'Organizer area'
++            },
+ 
+-        // Placeholders
+-        ph: {
+-            desc: 'Describe your election...',
+-            title: 'e.g. Class representative election'
+-        },
++            // Header
++            title: 'Create the ballot',
++            lead: 'Define the ballot, then load the register of authorized voters.',
+ 
+-        // Progress
+-        step: {
+-            aria: 'Progress',
+-            1: 'Ballot',
+-            2: 'Register',
+-            3: 'Launch',
+-            compact: 'Step 1 of 3 · Ballot'
+-        },
++            // Placeholders
++            ph: {
++                desc: 'Describe your election...',
++                title: 'e.g. Class representative election'
++            },
+ 
+-        // Fields
+-        field: {
+-            title: 'Ballot title',
+-            desc: 'Description',
+-            type: 'Ballot type',
+-            max: 'Maximum number of choices',
+-            date: 'End date',
+-            time: 'Time',
+-            weight: "Voter's default weight"
+-        },
++            // Progress
++            step: {
++                aria: 'Progress',
++                1: 'Ballot',
++                2: 'Register',
++                3: 'Launch',
++                compact: 'Step 1 of 3 · Ballot'
++            },
+ 
+-        optional: '(optional)',
++            // Fields
++            field: {
++                title: 'Ballot title',
++                desc: 'Description',
++                type: 'Ballot type',
++                max: 'Maximum number of choices',
++                date: 'End date',
++                time: 'Time',
++                weight: "Voter's default weight"
++            },
+ 
+-        // Ballot types
+-        type: {
+-            single: 'Single',
+-            singleSub: '1 choice',
+-            multiple: 'Multiple',
+-            multipleSub: 'Several',
+-            weighted: 'Weighted',
+-            weightedSub: 'Points'
+-        },
++            optional: '(optional)',
+ 
+-        // Hints
+-        hint: {
+-            single: 'One choice per voter.',
+-            multiple: 'Each voter can tick several choices, up to the set limit.',
+-            weighted: 'Each choice has a weight; voters spread their points.',
+-            max: 'Between 1 and {n}.',
+-            weightDefault: 'Applied to voters whose register entry (next step) has no weight.',
+-            weightedInfo: 'Each voter has a weight (votes, shares…) set in the register: their vote counts that many times.'
+-        },
++            // Ballot types
++            type: {
++                single: 'Single',
++                singleSub: '1 choice',
++                multiple: 'Multiple',
++                multipleSub: 'Several',
++                weighted: 'Weighted',
++                weightedSub: 'Points'
++            },
+ 
+-        unit: {
+-            weight: 'votes'
+-        },
++            // Hints
++            hint: {
++                single: 'One choice per voter.',
++                multiple: 'Each voter can tick several choices, up to the set limit.',
++                weighted: 'Each choice has a weight; voters spread their points.',
++                max: 'Between 1 and {n}.',
++                weightDefault: 'Applied to voters whose register entry (next step) has no weight.',
++                weightedInfo: 'Each voter has a weight (votes, shares…) set in the register: their vote counts that many times.'
++            },
+ 
+-        // Ballot choices
+-        choices: {
+-            label: 'Ballot choices',
+-            count: '{n} choices · min. {min}',
+-            countWeighted: '{n} choices · total {p} pts',
+-            add: 'Add a choice',
+-            dragHint: 'Drag the handle to reorder the choices.'
+-        },
++            unit: {
++                weight: 'votes'
++            },
+ 
+-        // Individual choices
+-        choice: {
+-            placeholder: 'Choice {n}',
+-            weight: 'Weight of choice {n}',
+-            unit: 'pts',
+-            delete: 'Delete choice {n}',
+-            move: 'Move choice {n} (drag, or up and down arrows)'
+-        },
++            // Ballot choices
++            choices: {
++                label: 'Ballot choices',
++                count: '{n} choices · min. {min}',
++                countWeighted: '{n} choices · total {p} pts',
++                add: 'Add a choice',
++                dragHint: 'Drag the handle to reorder the choices.'
++            },
+ 
+-        // Actions
+-        actions: {
+-            cancel: 'Cancel',
+-            next: 'Next',
+-            loading: 'Checking…'
+-        },
++            // Individual choices
++            choice: {
++                placeholder: 'Choice {n}',
++                weight: 'Weight of choice {n}',
++                unit: 'pts',
++                delete: 'Delete choice {n}',
++                move: 'Move choice {n} (drag, or up and down arrows)'
++            },
+ 
+-        // Status
+-        status: {
+-            valid: 'Form is valid',
+-            incomplete: 'Fill in the required fields (*) to continue.',
+-            saving: 'Saving the ballot…'
+-        },
++            // Actions
++            actions: {
++                cancel: 'Cancel',
++                next: 'Next',
++                loading: 'Checking…'
++            },
+ 
+-        // Errors
+-        err: {
+-            title: 'The title is required.',
+-            dateRequired: 'The end date is required.',
+-            datePast: 'The end date must be in the future.',
+-            timeRequired: 'The time is required.',
+-            minChoices: 'Add at least {min} choices to continue.',
+-            emptyChoice: 'Fill in or remove the empty choices.',
+-            dupChoice: 'Choices must be different.',
+-            weight: 'The weight must be a whole number of 1 or more.',
+-            weightDefault: 'The weight must be a whole number of 1 or more.',
+-            max: 'Enter a whole number between 1 and {n}.'
+-        },
++            // Status
++            status: {
++                valid: 'Form is valid',
++                incomplete: 'Fill in the required fields (*) to continue.',
++                saving: 'Saving the ballot…'
++            },
+ 
+-        // Notifications
+-        toast: {
+-            saved: 'Ballot saved. Next step: the voter register.',
+-            saveError: 'The draft could not be saved on this device.',
+-            offline: 'Connection problem: check your Internet and try again.',
+-            photoInvalid: 'The selected file is not a valid image.',
+-            photoTooLarge: 'Image too large (200 KB maximum).'
+-        },
++            // Errors
++            err: {
++                title: 'The title is required.',
++                dateRequired: 'The end date is required.',
++                datePast: 'The end date must be in the future.',
++                timeRequired: 'The time is required.',
++                minChoices: 'Add at least {min} choices to continue.',
++                emptyChoice: 'Fill in or remove the empty choices.',
++                dupChoice: 'Choices must be different.',
++                weight: 'The weight must be a whole number of 1 or more.',
++                weightDefault: 'The weight must be a whole number of 1 or more.',
++                max: 'Enter a whole number between 1 and {n}.'
++            },
+ 
+-        // Results
+-        result: {
+-            title: 'Result · ballot JSON',
+-            copy: 'Copy',
+-            download: 'Download',
+-            copied: 'JSON copied to the clipboard.',
+-            copyError: 'Copy failed: select the text manually.'
+-        },
++            // Notifications
++            toast: {
++                saved: 'Ballot saved. Next step: the voter register.',
++                saveError: 'The draft could not be saved on this device.',
++                offline: 'Connection problem: check your Internet and try again.',
++                photoInvalid: 'The selected file is not a valid image.',
++                photoTooLarge: 'Image too large (200 KB maximum).'
++            },
+ 
+-        // Confirmation dialog
+-        dlg: {
+-            title: 'Discard this ballot?',
+-            text: 'The information entered will be lost.',
+-            stay: 'Keep editing',
+-            leave: 'Leave'
+-        }
+-    },
++            // Results
++            result: {
++                title: 'Result · ballot JSON',
++                copy: 'Copy',
++                download: 'Download',
++                copied: 'JSON copied to the clipboard.',
++                copyError: 'Copy failed: select the text manually.'
++            },
+ 
+-    // =========================================
+-    // CREATE BALLOT
+-    // =========================================
+-    'create-scrutin': {
+-        page: {
+-            title: 'Create a ballot · P2P-VoteEngine',
+-            legend: 'Create a ballot'
++            // Confirmation dialog
++            dlg: {
++                title: 'Discard this ballot?',
++                text: 'The information entered will be lost.',
++                stay: 'Keep editing',
++                leave: 'Leave'
++            }
+         },
+ 
+-        header: {
+-            logoAria: 'P2P-VoteEngine, home',
+-            languageAria: 'Language',
+-            french: 'French',
+-            english: 'English',
+-            themeAria: 'Theme',
+-            lightTheme: 'Light theme',
+-            darkTheme: 'Dark theme',
+-            changeTheme: 'Change theme'
+-        },
++        // =========================================
++        // CREATE BALLOT
++        // =========================================
++        'create-scrutin': {
++            page: {
++                title: 'Create a ballot · P2P-VoteEngine',
++                legend: 'Create a ballot'
++            },
+ 
+-        step: {
+-            aria: 'Progress',
+-            1: 'Ballot',
+-            2: 'Register',
+-            3: 'Launch',
+-            compact: 'Step 1 of 3 · Ballot'
+-        },
++            header: {
++                logoAria: 'P2P-VoteEngine, home',
++                languageAria: 'Language',
++                french: 'French',
++                english: 'English',
++                themeAria: 'Theme',
++                lightTheme: 'Light theme',
++                darkTheme: 'Dark theme',
++                changeTheme: 'Change theme'
++            },
+ 
+-        field: {
+-            title: 'Ballot title',
+-            desc: 'Description',
+-            type: 'Ballot type',
+-            max: 'Maximum number of choices',
+-            date: 'End date',
+-            time: 'Time',
+-            weight: "Voter's default weight"
+-        },
++            step: {
++                aria: 'Progress',
++                1: 'Ballot',
++                2: 'Register',
++                3: 'Launch',
++                compact: 'Step 1 of 3 · Ballot'
++            },
+ 
+-        optional: '(optional)',
++            field: {
++                title: 'Ballot title',
++                desc: 'Description',
++                type: 'Ballot type',
++                max: 'Maximum number of choices',
++                date: 'End date',
++                time: 'Time',
++                weight: "Voter's default weight"
++            },
+ 
+-        ph: {
+-            title: 'e.g. Class representative election',
+-            desc: 'Explain what the vote is about',
+-            choice: 'Choice {n}'
+-        },
++            optional: '(optional)',
+ 
+-        type: {
+-            single: 'Single',
+-            singleSub: '1 choice',
+-            multiple: 'Multiple',
+-            multipleSub: 'Several',
+-            weighted: 'Weighted',
+-            weightedSub: 'Points',
+-            hintSingle: 'One choice per voter.',
+-            hintMultiple: 'Each voter can select several choices, up to the defined limit.',
+-            hintWeighted: 'Each choice has a weight; voters distribute their points.'
+-        },
++            ph: {
++                title: 'e.g. Class representative election',
++                desc: 'Explain what the vote is about',
++                choice: 'Choice {n}'
++            },
+ 
+-        max: {
+-            hint: 'Between 1 and {n}.'
+-        },
++            type: {
++                single: 'Single',
++                singleSub: '1 choice',
++                multiple: 'Multiple',
++                multipleSub: 'Several',
++                weighted: 'Weighted',
++                weightedSub: 'Points',
++                hintSingle: 'One choice per voter.',
++                hintMultiple: 'Each voter can select several choices, up to the defined limit.',
++                hintWeighted: 'Each choice has a weight; voters distribute their points.'
++            },
+ 
+-        weight: {
+-            label: "Voter's default weight",
+-            unit: 'votes',
+-            hint: 'Applied to voters whose register entry (next step) does not specify a weight.'
+-        },
++            max: {
++                hint: 'Between 1 and {n}.'
++            },
+ 
+-        choices: {
+-            label: 'Ballot choices',
+-            count: '{n} choices · min. {min}',
+-            countWeighted: '{n} choices · total {p} pts',
+-            add: 'Add a choice',
+-            delete: 'Delete this choice',
+-            dragHint: 'Drag the handle to reorder the choices.'
+-        },
++            weight: {
++                label: "Voter's default weight",
++                unit: 'votes',
++                hint: 'Applied to voters whose register entry (next step) does not specify a weight.'
++            },
+ 
+-        status: {
+-            incomplete: 'Fill in the required fields (*) to continue.',
+-            valid: 'Form is valid'
+-        },
++            choices: {
++                label: 'Ballot choices',
++                count: '{n} choices · min. {min}',
++                countWeighted: '{n} choices · total {p} pts',
++                add: 'Add a choice',
++                delete: 'Delete this choice',
++                dragHint: 'Drag the handle to reorder the choices.'
++            },
+ 
+-        actions: {
+-            cancel: 'Cancel',
+-            next: 'Next'
+-        },
++            status: {
++                incomplete: 'Fill in the required fields (*) to continue.',
++                valid: 'Form is valid'
++            },
+ 
+-        dlg: {
+-            title: 'Discard this ballot?',
+-            text: 'The information entered will be lost.',
+-            stay: 'Keep editing',
+-            leave: 'Leave'
+-        },
++            actions: {
++                cancel: 'Cancel',
++                next: 'Next'
++            },
+ 
+-        errors: {
+-            titleRequired: 'The title is required.',
+-            titleMax: 'The title is too long.',
+-            dateRequired: 'The end date is required.',
+-            dateInvalid: 'The end date must be in the future.',
+-            timeRequired: 'The time is required.',
+-            choicesMin: 'Add at least {min} choices to continue.',
+-            choicesEmpty: 'Fill in or remove the empty choices.',
+-            maxRequired: 'The maximum number of choices is required.',
+-            maxInvalid: 'Enter a whole number between 1 and {n}.',
+-            weightRequired: 'The weight is required.',
+-            weightInvalid: 'The weight must be a whole number of 1 or more.'
+-        }
+-    },
++            dlg: {
++                title: 'Discard this ballot?',
++                text: 'The information entered will be lost.',
++                stay: 'Keep editing',
++                leave: 'Leave'
++            },
++
++            errors: {
++                titleRequired: 'The title is required.',
++                titleMax: 'The title is too long.',
++                dateRequired: 'The end date is required.',
++                dateInvalid: 'The end date must be in the future.',
++                timeRequired: 'The time is required.',
++                choicesMin: 'Add at least {min} choices to continue.',
++                choicesEmpty: 'Fill in or remove the empty choices.',
++                maxRequired: 'The maximum number of choices is required.',
++                maxInvalid: 'Enter a whole number between 1 and {n}.',
++                weightRequired: 'The weight is required.',
++                weightInvalid: 'The weight must be a whole number of 1 or more.'
++            }
++        },
+ 
+ 
+ 
+-    lancement: {
+-    page: { title: 'Launch the session · P2P-VoteEngine' },
+-    header: { logoAria: 'P2P-VoteEngine, home', languageAria: 'Language', themeAria: 'Theme' },
+-    title: 'Launch the session',
+-    lead: 'Generate the keys, prepare the ballot and open the session to voters.',
+-    step: { aria: 'Progress', 1: 'Ballot', 2: 'Register', 3: 'Launch', compact: 'Step 3 of 3 · Launch' },
+-    recap: { title: 'Summary', ballot: 'Ballot', type: 'Type', end: 'Voting ends', choices: 'Choices', voters: 'Authorized voters' },
+-    launch: { title: 'Preparation' },
+-    task: { keys: 'Generate the RSA keys', election: 'Prepare the ballot', network: 'Open the session' },
+-    status: { ready: 'Ready to start. The private key stays on this device.' },
+-    actions: { back: 'Back', launch: 'Start the session' },
+-    live: {
+-        title: 'Session open',
+-        intro: 'Give voters the Session ID together with their personal token. Keep this page open: it hosts the session.',
+-        copy: 'Copy',
+-        peers: 'Connected voters',
+-        fingerprint: 'Ballot fingerprint',
+-        fingerprintHint: 'Voters can compare this fingerprint to check they received the right ballot.',
+-        backup: 'Back up the private key',
+-        sessions: 'My sessions'
++        lancement: {
++            page: { title: 'Launch the session · P2P-VoteEngine' },
++            header: { logoAria: 'P2P-VoteEngine, home', languageAria: 'Language', themeAria: 'Theme' },
++            title: 'Launch the session',
++            lead: 'Generate the keys, prepare the ballot and open the session to voters.',
++            step: { aria: 'Progress', 1: 'Ballot', 2: 'Register', 3: 'Launch', compact: 'Step 3 of 3 · Launch' },
++            recap: { title: 'Summary', ballot: 'Ballot', type: 'Type', end: 'Voting ends', choices: 'Choices', voters: 'Authorized voters' },
++            launch: { title: 'Preparation' },
++            task: { keys: 'Generate the RSA keys', election: 'Prepare the ballot', network: 'Open the session' },
++            status: { ready: 'Ready to start. The private key stays on this device.' },
++            actions: { back: 'Back', launch: 'Start the session' },
++            live: {
++                title: 'Session open',
++                intro: 'Give voters the Session ID together with their personal token. Keep this page open: it hosts the session.',
++                copy: 'Copy',
++                peers: 'Connected voters',
++                fingerprint: 'Ballot fingerprint',
++                fingerprintHint: 'Voters can compare this fingerprint to check they received the right ballot.',
++                backup: 'Back up the private key',
++                sessions: 'My sessions'
++            }
++        },
+     }
+-},
+-}
+ }
+\ No newline at end of file
+diff --git a/src/js/voter/JoinPage.js b/src/js/voter/JoinPage.js
+index 5cf408b..d2cdcb0 100644
+--- a/src/js/voter/JoinPage.js
++++ b/src/js/voter/JoinPage.js
+@@ -1,103 +1,104 @@
+-export class JoinPage {
+-    static PENDING_KEY = "p2pve.pendingJoin";
+-    static WAITING_PAGE = "salle-attente.html";
++/**
++ * JoinPage.js : contrôleur de join-session.html.
++ *
++ * Valide le Session ID (8 caractères A-Z/0-9, majuscules automatiques) et le jeton,
++ * mémorise la saisie en sessionStorage (effacée au vote) et passe à la page suivante.
++ * Le jeton n'est PAS transformé (trim seulement) : tokenHash doit être identique
++ * côté organisateur.
++ *
++ * Éléments : #joinForm #sessionId #counter #token #showToken #banner #bannerMsg
++ *            #retry #submit #spinner #label #fSession (les #...Err absents sont tolérés).
++ */
++
++import { normalizeToken, PENDING_KEY } from "./EligibilityService.js";
++
++const NEXT_PAGE = "./salle-attente.html";   // étapes 2 et 3 : maillage + synchronisation
++const SESSION_RE = /^[A-Z0-9]{8}$/;
+ 
+-    #t;
+-    #el = {};
++const $ = id => document.getElementById(id);
+ 
+-    constructor({ translator }) { this.#t = translator; }
++export class JoinPage {
+ 
+     init() {
+-        const $ = id => document.getElementById(id);
+-        ["joinForm", "sessionId", "token", "submit", "counter", "fSession", "fToken", "banner",
+-            "bannerMsg", "retry", "spinner", "label", "showToken"].forEach(id => { this.#el[id] = $(id); });
+-        const el = this.#el;
+-
+-        // Majuscules automatiques, 8 caractères alphanumériques
+-        el.sessionId.addEventListener("input", () => {
+-            el.sessionId.value = el.sessionId.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+-            this.#clearErrors();
+-            this.#update();
+-        });
+-        el.token.addEventListener("input", () => { this.#clearErrors(); this.#update(); });
+-
+-        el.showToken.addEventListener("click", () => {
+-            const show = el.token.type === "password";
+-            el.token.type = show ? "text" : "password";
+-            this.#syncToggle();
+-        });
+-
+-        el.joinForm.addEventListener("submit", ev => { ev.preventDefault(); this.submit(); });
+-        el.retry.addEventListener("click", () => this.submit());
+-
+-        new MutationObserver(() => { this.#syncToggle(); this.#update(); })
+-            .observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+-
+-        this.#update();
+-        return this;
+-    }
+ 
+-    #syncToggle() {
+-        const el = this.#el, show = el.token.type === "text";
+-        el.showToken.textContent = this.#t.t(show ? "token.hide" : "token.show");
+-        el.showToken.setAttribute("aria-pressed", String(show));
+-    }
++        this.form = $("joinForm");
++        this.session = $("sessionId");
++        this.token = $("token");
+ 
+-    #isValid() {
+-        // Règle de normalisation : trim seulement (identique côté organisateur)
+-        return this.#el.sessionId.value.length === 8 && this.#el.token.value.trim() !== "";
++        this.session.addEventListener("input", () => { this._cleanSession(); this.refresh(); });
++        this.token.addEventListener("input", () => this.refresh());
++
++        $("showToken").addEventListener("click", () => this._toggleToken());
++        $("retry")?.addEventListener("click", () => this.form.requestSubmit());
++        this.form.addEventListener("submit", event => this.submit(event));
++
++        this.refresh();
+     }
+ 
+-    #update() {
+-        const el = this.#el, len = el.sessionId.value.length;
+-        el.counter.hidden = len === 0;
+-        el.counter.textContent = `${len}/8`;
+-        el.submit.disabled = !this.#isValid();
++    _cleanSession() {
++
++        this.session.value = this.session.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+     }
+ 
+-    #clearErrors() {
+-        const el = this.#el;
+-        el.fSession.classList.remove("has-error");
+-        el.fToken.classList.remove("has-error");
+-        document.getElementById("sessionErr")?.setAttribute("hidden", "");   // absents du HTML actuel
+-        document.getElementById("tokenErr")?.setAttribute("hidden", "");
+-        el.banner.hidden = true;
++    _toggleToken() {
++
++        const visible = this.token.type === "password";
++        const button = $("showToken");
++
++        this.token.type = visible ? "text" : "password";
++        button.setAttribute("aria-pressed", String(visible));
+     }
+ 
+-    // Les éléments #sessionErr / #tokenErr sont commentés dans le HTML : repli sur la bannière
+-    #showError(field, key) {
+-        this.#clearErrors();
+-        const el = this.#el, msg = this.#t.t(key);
+-        el[field].classList.add("has-error");
+-        const inline = document.getElementById(field === "fSession" ? "sessionErr" : "tokenErr");
+-        if (inline) { inline.textContent = msg; inline.hidden = false; return; }
+-        el.bannerMsg.textContent = msg;
+-        el.retry.hidden = true;
+-        el.banner.hidden = false;
++    refresh() {
++
++        const length = this.session.value.length;
++        const counter = $("counter");
++
++        counter.textContent = `${length}/8`;
++        counter.hidden = length === 0;
++
++        $("submit").disabled = !(SESSION_RE.test(this.session.value) && normalizeToken(this.token.value) !== "");
++
++        this._banner("");
+     }
+ 
+-    submit() {
+-        const el = this.#el;
+-        const sessionId = el.sessionId.value;
+-        const token = el.token.value.trim();
++    submit(event) {
++
++        event.preventDefault();
+ 
+-        if (sessionId.length !== 8) return this.#showError("fSession", "errors.sessionInvalid");
+-        if (!token) return this.#showError("fToken", "errors.tokenRequired");
++        const sessionId = this.session.value;
++        const token = normalizeToken(this.token.value);
+ 
+-        this.#clearErrors();
+-        el.joinForm.classList.add("is-loading");
+-        el.spinner.hidden = false;
+-        el.label.textContent = this.#t.t("actions.joining");
+-        el.sessionId.disabled = el.token.disabled = el.submit.disabled = true;
++        if (!SESSION_RE.test(sessionId)) {
++            $("fSession").classList.add("has-error");
++            this._banner("Le Session ID doit contenir exactement 8 caractères (A-Z, 0-9).");
++            return;
++        }
++
++        $("fSession").classList.remove("has-error");
+ 
+         try {
+-            sessionStorage.setItem(JoinPage.PENDING_KEY, JSON.stringify({ sessionId, token }));
+-        } catch { /* sans stockage, la vérification du jeton sera ignorée */ }
++            sessionStorage.setItem(PENDING_KEY, JSON.stringify({ sessionId, token }));
++        } catch {
++            this._banner("Stockage indisponible : impossible de continuer (navigation privée ?).", true);
++            return;
++        }
++
++        this.form.classList.add("is-loading");
++        $("spinner").hidden = false;
++        $("submit").disabled = true;
++
++        location.assign(`${NEXT_PAGE}?s=${encodeURIComponent(sessionId)}`);
++    }
++
++    _banner(message, retry = false) {
+ 
+-        location.href = `${JoinPage.WAITING_PAGE}?session=${encodeURIComponent(sessionId)}`;
++        $("bannerMsg").textContent = message;
++        $("retry").hidden = !retry;
++        $("banner").hidden = message === "";
+     }
+ }
+ 
+-export default function init({ translator }) {
+-    return new JoinPage({ translator }).init();
++if ($("joinForm")) {
++    new JoinPage().init();
+ }
+\ No newline at end of file
+diff --git a/src/js/voter/ReceiptScreen.js b/src/js/voter/ReceiptScreen.js
+index bfd263e..3aea99a 100644
+--- a/src/js/voter/ReceiptScreen.js
++++ b/src/js/voter/ReceiptScreen.js
+@@ -1,94 +1,82 @@
++/**
++ * ReceiptScreen.js : affichage, copie et téléchargement du reçu de vote.
++ * Éléments attendus (vote.html) : #receiptSection, #receiptCode, #receiptMeta,
++ * #copyReceipt, #downloadReceipt. Les éléments absents sont tolérés.
++ */
++
++import { formatReceipt } from "../crypto/receiptHash.js";
++
++const $ = id => document.getElementById(id);
++
+ export class ReceiptScreen {
+-    static FILE_NAME = "recu.txt";
+-    static COPIED_MS = 2000;
+ 
+-    #receipt = "";
+-    #blob = null;
+-    #timer = null;
+-    #bound = false;
++    constructor() {
++        this.receipt = null;
++        $("copyReceipt")?.addEventListener("click", () => this.copy());
++        $("downloadReceipt")?.addEventListener("click", () => this.download());
++    }
+ 
+-    static isValid(value) { return typeof value === "string" && value.trim() !== ""; }
++    show(receipt) {
+ 
+-    get receipt() { return this.#receipt; }
+-    get blob() { return this.#blob; }
++        this.receipt = receipt;
+ 
+-    #el(id) { return document.getElementById(id); }
++        $("receiptCode").textContent = formatReceipt(receipt.receiptHash);
+ 
+-    #message(text, isError = false) {
+-        const p = this.#el("receipt-message");
+-        if (!p) return;
+-        clearTimeout(this.#timer);
+-        p.textContent = text;
+-        p.classList.toggle("is-error", isError);
+-        this.#timer = setTimeout(() => { p.textContent = ""; p.classList.remove("is-error"); }, ReceiptScreen.COPIED_MS);
+-    }
++        const meta = $("receiptMeta");
++
++        if (meta) {
++            const date = new Date(receipt.timestamp).toLocaleString(document.documentElement.lang || "fr");
++            meta.textContent = `${receipt.title} · bloc n° ${receipt.index} · ${date}`;
++        }
+ 
+-    #legacyCopy(text) {
+-        const area = document.createElement("textarea");
+-        area.value = text;
+-        area.setAttribute("readonly", "");
+-        Object.assign(area.style, { position: "fixed", top: "0", left: "-9999px" });
+-        document.body.appendChild(area);
+-        area.select();
+-        let ok = false;
+-        try { ok = document.execCommand("copy"); } catch { ok = false; }
+-        document.body.removeChild(area);
+-        return ok;
++        $("receiptSection").hidden = false;
++        $("receiptSection").scrollIntoView?.({ behavior: "smooth", block: "center" });
+     }
+ 
+     async copy() {
+-        if (!ReceiptScreen.isValid(this.#receipt)) return;
+-        let ok = false;
+-        if (navigator.clipboard?.writeText) {
+-            try { await navigator.clipboard.writeText(this.#receipt); ok = true; }
+-            catch { ok = this.#legacyCopy(this.#receipt); }
+-        } else {
+-            ok = this.#legacyCopy(this.#receipt);
++
++        const button = $("copyReceipt");
++
++        try {
++            await navigator.clipboard.writeText(this.receipt.receiptHash);
++            this._flash(button, "✓");
++        } catch {
++            // Presse-papiers refusé : on sélectionne le texte pour une copie manuelle
++            const range = document.createRange();
++            range.selectNodeContents($("receiptCode"));
++            getSelection().removeAllRanges();
++            getSelection().addRange(range);
+         }
+-        if (ok) this.#message("Copié");
+-        else this.#message("Copie impossible : sélectionne le reçu et copie-le à la main.", true);
+     }
+ 
+     download() {
+-        if (!ReceiptScreen.isValid(this.#receipt)) return;
+-        this.#blob = new Blob([this.#receipt], { type: "text/plain" });   // contenu = reçu exact
+-        const url = URL.createObjectURL(this.#blob);
+-        const link = Object.assign(document.createElement("a"), { href: url, download: ReceiptScreen.FILE_NAME });
+-        link.style.display = "none";
+-        document.body.appendChild(link);
+-        link.click();
+-        document.body.removeChild(link);
+-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+-    }
+ 
+-    #bind() {
+-        if (this.#bound) return;
+-        this.#el("receipt-copy")?.addEventListener("click", () => this.copy());
+-        this.#el("receipt-download")?.addEventListener("click", () => this.download());
+-        this.#bound = true;
++        const { receiptHash, index, timestamp, sessionId, title } = this.receipt;
++
++        const text = [
++            "P2P-VoteEngine : reçu de vote",
++            `Scrutin : ${title}`,
++            `Session : ${sessionId}`,
++            `Reçu    : ${receiptHash}`,
++            `Bloc    : ${index}`,
++            `Date    : ${new Date(timestamp).toISOString()}`,
++            "",
++            "Ce reçu prouve que votre bulletin figure dans le registre.",
++            "Il ne révèle ni votre jeton ni votre choix."
++        ].join("\n");
++
++        const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
++        const link = Object.assign(document.createElement("a"), { href: url, download: `recu-${sessionId}.txt` });
++
++        link.click();
++        URL.revokeObjectURL(url);
+     }
+ 
+-    show(receipt) {
+-        this.#bind();
+-        const text = this.#el("receipt-text");
+-        const copyBtn = this.#el("receipt-copy");
+-        const downloadBtn = this.#el("receipt-download");
+-
+-        clearTimeout(this.#timer);
+-        const message = this.#el("receipt-message");
+-        if (message) { message.textContent = ""; message.classList.remove("is-error"); }
+-
+-        const valid = ReceiptScreen.isValid(receipt);
+-        this.#receipt = valid ? receipt : "";
+-        this.#blob = null;
+-        // textContent : le reçu n'est jamais interprété comme du HTML
+-        if (text) text.textContent = valid ? receipt : "Reçu indisponible.";
+-        if (copyBtn) copyBtn.disabled = !valid;
+-        if (downloadBtn) downloadBtn.disabled = !valid;
+-        if (!valid) console.error("ReceiptScreen : reçu invalide ou vide", receipt);
+-
+-        const screen = this.#el("screen-receipt");
+-        if (screen) screen.hidden = false;
++    _flash(button, symbol) {
++        if (!button) return;
++        const old = button.textContent;
++        button.textContent = symbol;
++        setTimeout(() => { button.textContent = old; }, 1200);
+     }
+ }
+ 
+diff --git a/src/js/voter/WaitingRoomPage.js b/src/js/voter/WaitingRoomPage.js
+index a6fa31a..e9da4be 100644
+--- a/src/js/voter/WaitingRoomPage.js
++++ b/src/js/voter/WaitingRoomPage.js
+@@ -50,7 +50,6 @@ function withTimeout(promise, ms, signal) {
+ 
+ export class WaitingRoomPage {
+     static HOST_TIMEOUT_MS = 10000;
+-    static NEXT_PAGE = "vote.html";
+     static JOIN_PAGE = "join-session.html";
+     static SESSION_ID = /^[A-Z0-9]{8}$/;
+     static MAX_FAILED_SHOWN = 5;
+@@ -99,7 +98,12 @@ export class WaitingRoomPage {
+         el["leave-dialog"].addEventListener("click", e => { if (e.target === el["leave-dialog"]) el["leave-dialog"].close(); });
+         el["btn-retry"].addEventListener("click", () => this.retry());
+         el["btn-continue"].addEventListener("click", () => { if (this.#state.phase === "partial") this.#run("sync"); });
+-        el["btn-vote"].addEventListener("click", () => { if (this.#state.phase === "ready") location.assign(WaitingRoomPage.NEXT_PAGE); });
++        el["btn-vote"].addEventListener("click", async () => {
++            if (this.#state.phase !== "ready") return;
++            // Même page, mêmes connexions PeerJS : on affiche le bulletin au lieu de naviguer
++            const { startVote } = await import("./VotePage.js");
++            await startVote({ node: this.#adapter.node, sessionId: this.#state.sessionId });
++        });
+ 
+         window.addEventListener("offline", () => {
+             const s = this.#state;
+diff --git a/src/pages/voter/join-session.html b/src/pages/voter/join-session.html
+index 610cdb3..82113fd 100644
+--- a/src/pages/voter/join-session.html
++++ b/src/pages/voter/join-session.html
+@@ -323,6 +323,6 @@
+ 
+     <!-- Scripts -->
+     <script type="module" src="../../js/shared/theme_lang.js"></script>
+-
++<script type="module" src="../../js/voter/JoinPage.js"></script>
+ </body>
+ </html>

@@ -63,17 +63,35 @@ export class SessionNodeAdapter {
     }
 
     // Scrutin -> registre -> vérification locale du jeton (le jeton ne circule jamais)
-    async syncLedger({ signal }) {
-        const node = this.#node;
-        const election = await node.requestElection(this.#sessionId);
-        if (signal.aborted) throw makeError("ABORTED");
+    async syncLedger({ signal, onProgress }) {
+    const node = this.#node;
 
-        await node.sync.requestSync(node.mesh.hostId);
-        if (signal.aborted) throw makeError("ABORTED");
+    console.log("[Adapter] 1/3 demande du scrutin à", this.#sessionId);
+    const election = await node.requestElection(this.#sessionId);
+    console.log("[Adapter] scrutin reçu :", election?.title, "| électeurs :", election?.voters?.length);
+    if (signal.aborted) throw makeError("ABORTED");
 
-        await this.#checkToken(election);
-        return { blocks: node.ledger.getLength() };
+    const sync = node.sync;
+    const off = [
+        sync.on("progress", p => onProgress?.(p))   // nécessite l'événement "progress" (voir plus haut)
+    ];
+
+    try {
+        console.log("[Adapter] 2/3 requestSync vers", node.mesh.hostId);
+        const res = await sync.requestSync(node.mesh.hostId);
+        console.log("[Adapter] registre synchronisé :", res);
+    } finally {
+        off.forEach(fn => fn());
     }
+    if (signal.aborted) throw makeError("ABORTED");
+
+    console.log("[Adapter] 3/3 vérification du jeton");
+    await this.#checkToken(election);
+
+    const blocks = node.ledger.getLength();
+    onProgress?.({ received: blocks, total: blocks });
+    return { blocks };
+}
 
     async #checkToken(election) {
         let pending = null;

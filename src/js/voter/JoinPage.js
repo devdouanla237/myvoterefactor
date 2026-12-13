@@ -1,103 +1,104 @@
+/**
+ * JoinPage.js : contrôleur de join-session.html.
+ *
+ * Valide le Session ID (8 caractères A-Z/0-9, majuscules automatiques) et le jeton,
+ * mémorise la saisie en sessionStorage (effacée au vote) et passe à la page suivante.
+ * Le jeton n'est PAS transformé (trim seulement) : tokenHash doit être identique
+ * côté organisateur.
+ *
+ * Éléments : #joinForm #sessionId #counter #token #showToken #banner #bannerMsg
+ *            #retry #submit #spinner #label #fSession (les #...Err absents sont tolérés).
+ */
+
+import { normalizeToken, PENDING_KEY } from "./EligibilityService.js";
+
+const NEXT_PAGE = "./salle-attente.html";   // étapes 2 et 3 : maillage + synchronisation
+const SESSION_RE = /^[A-Z0-9]{8}$/;
+
+const $ = id => document.getElementById(id);
+
 export class JoinPage {
-    static PENDING_KEY = "p2pve.pendingJoin";
-    static WAITING_PAGE = "salle-attente.html";
-
-    #t;
-    #el = {};
-
-    constructor({ translator }) { this.#t = translator; }
 
     init() {
-        const $ = id => document.getElementById(id);
-        ["joinForm", "sessionId", "token", "submit", "counter", "fSession", "fToken", "banner",
-            "bannerMsg", "retry", "spinner", "label", "showToken"].forEach(id => { this.#el[id] = $(id); });
-        const el = this.#el;
 
-        // Majuscules automatiques, 8 caractères alphanumériques
-        el.sessionId.addEventListener("input", () => {
-            el.sessionId.value = el.sessionId.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
-            this.#clearErrors();
-            this.#update();
-        });
-        el.token.addEventListener("input", () => { this.#clearErrors(); this.#update(); });
+        this.form = $("joinForm");
+        this.session = $("sessionId");
+        this.token = $("token");
 
-        el.showToken.addEventListener("click", () => {
-            const show = el.token.type === "password";
-            el.token.type = show ? "text" : "password";
-            this.#syncToggle();
-        });
+        this.session.addEventListener("input", () => { this._cleanSession(); this.refresh(); });
+        this.token.addEventListener("input", () => this.refresh());
 
-        el.joinForm.addEventListener("submit", ev => { ev.preventDefault(); this.submit(); });
-        el.retry.addEventListener("click", () => this.submit());
+        $("showToken").addEventListener("click", () => this._toggleToken());
+        $("retry")?.addEventListener("click", () => this.form.requestSubmit());
+        this.form.addEventListener("submit", event => this.submit(event));
 
-        new MutationObserver(() => { this.#syncToggle(); this.#update(); })
-            .observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
-
-        this.#update();
-        return this;
+        this.refresh();
     }
 
-    #syncToggle() {
-        const el = this.#el, show = el.token.type === "text";
-        el.showToken.textContent = this.#t.t(show ? "token.hide" : "token.show");
-        el.showToken.setAttribute("aria-pressed", String(show));
+    _cleanSession() {
+
+        this.session.value = this.session.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
     }
 
-    #isValid() {
-        // Règle de normalisation : trim seulement (identique côté organisateur)
-        return this.#el.sessionId.value.length === 8 && this.#el.token.value.trim() !== "";
+    _toggleToken() {
+
+        const visible = this.token.type === "password";
+        const button = $("showToken");
+
+        this.token.type = visible ? "text" : "password";
+        button.setAttribute("aria-pressed", String(visible));
     }
 
-    #update() {
-        const el = this.#el, len = el.sessionId.value.length;
-        el.counter.hidden = len === 0;
-        el.counter.textContent = `${len}/8`;
-        el.submit.disabled = !this.#isValid();
+    refresh() {
+
+        const length = this.session.value.length;
+        const counter = $("counter");
+
+        counter.textContent = `${length}/8`;
+        counter.hidden = length === 0;
+
+        $("submit").disabled = !(SESSION_RE.test(this.session.value) && normalizeToken(this.token.value) !== "");
+
+        this._banner("");
     }
 
-    #clearErrors() {
-        const el = this.#el;
-        el.fSession.classList.remove("has-error");
-        el.fToken.classList.remove("has-error");
-        document.getElementById("sessionErr")?.setAttribute("hidden", "");   // absents du HTML actuel
-        document.getElementById("tokenErr")?.setAttribute("hidden", "");
-        el.banner.hidden = true;
-    }
+    submit(event) {
 
-    // Les éléments #sessionErr / #tokenErr sont commentés dans le HTML : repli sur la bannière
-    #showError(field, key) {
-        this.#clearErrors();
-        const el = this.#el, msg = this.#t.t(key);
-        el[field].classList.add("has-error");
-        const inline = document.getElementById(field === "fSession" ? "sessionErr" : "tokenErr");
-        if (inline) { inline.textContent = msg; inline.hidden = false; return; }
-        el.bannerMsg.textContent = msg;
-        el.retry.hidden = true;
-        el.banner.hidden = false;
-    }
+        event.preventDefault();
 
-    submit() {
-        const el = this.#el;
-        const sessionId = el.sessionId.value;
-        const token = el.token.value.trim();
+        const sessionId = this.session.value;
+        const token = normalizeToken(this.token.value);
 
-        if (sessionId.length !== 8) return this.#showError("fSession", "errors.sessionInvalid");
-        if (!token) return this.#showError("fToken", "errors.tokenRequired");
+        if (!SESSION_RE.test(sessionId)) {
+            $("fSession").classList.add("has-error");
+            this._banner("Le Session ID doit contenir exactement 8 caractères (A-Z, 0-9).");
+            return;
+        }
 
-        this.#clearErrors();
-        el.joinForm.classList.add("is-loading");
-        el.spinner.hidden = false;
-        el.label.textContent = this.#t.t("actions.joining");
-        el.sessionId.disabled = el.token.disabled = el.submit.disabled = true;
+        $("fSession").classList.remove("has-error");
 
         try {
-            sessionStorage.setItem(JoinPage.PENDING_KEY, JSON.stringify({ sessionId, token }));
-        } catch { /* sans stockage, la vérification du jeton sera ignorée */ }
+            sessionStorage.setItem(PENDING_KEY, JSON.stringify({ sessionId, token }));
+        } catch {
+            this._banner("Stockage indisponible : impossible de continuer (navigation privée ?).", true);
+            return;
+        }
 
-        location.href = `${JoinPage.WAITING_PAGE}?session=${encodeURIComponent(sessionId)}`;
+        this.form.classList.add("is-loading");
+        $("spinner").hidden = false;
+        $("submit").disabled = true;
+
+        location.assign(`${NEXT_PAGE}?s=${encodeURIComponent(sessionId)}`);
+    }
+
+    _banner(message, retry = false) {
+
+        $("bannerMsg").textContent = message;
+        $("retry").hidden = !retry;
+        $("banner").hidden = message === "";
     }
 }
 
-export default function init({ translator }) {
-    return new JoinPage({ translator }).init();
+if ($("joinForm")) {
+    new JoinPage().init();
 }

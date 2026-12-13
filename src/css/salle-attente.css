@@ -1,0 +1,547 @@
+@import url("./base.css");
+
+.sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+.icon {
+    width: 20px;
+    height: 20px;
+    flex: none;
+}
+
+.hint {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+code {
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    color: var(--text);
+    font: 600 13px ui-monospace, Consolas, monospace;
+    letter-spacing: .08em;
+}
+
+/* ---------- Mise en page ---------- */
+.room {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 48px 24px;
+}
+
+.room-card {
+    width: 100%;
+    max-width: 600px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+}
+
+.room-card[hidden],
+.room-card [hidden] {
+    display: none !important;
+}
+
+.room-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.room-card h1 {
+    font-size: 26px;
+    line-height: 1.25;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.room-head {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+/* ---------- Étapes (WaitingRoomPage pilote data-status) ---------- */
+.wait-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.wait-steps .step {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-m);
+    color: var(--text);
+    font-weight: 400;
+}
+
+.step__body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.step__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.step__row strong {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.step__detail {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.step__badge {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.wait-steps .step[data-status="pending"] {
+    opacity: .65;
+}
+
+.wait-steps .step[data-status="active"] {
+    border-color: var(--primary);
+}
+
+.wait-steps .step[data-status="active"]>.icon {
+    color: var(--primary);
+    animation: spin 1s linear infinite;
+}
+
+.wait-steps .step[data-status="active"] .step__badge {
+    background: var(--primary-soft);
+    color: var(--primary);
+}
+
+.wait-steps .step[data-status="done"]>.icon {
+    color: var(--success);
+}
+
+.wait-steps .step[data-status="done"] .step__badge {
+    background: var(--success-soft);
+    color: var(--success);
+}
+
+.wait-steps .step[data-status="warning"] {
+    border-color: var(--warning);
+}
+
+.wait-steps .step[data-status="warning"]>.icon {
+    color: var(--warning);
+}
+
+.wait-steps .step[data-status="warning"] .step__badge {
+    background: var(--warning-soft);
+    color: var(--warning);
+}
+
+.wait-steps .step[data-status="failed"] {
+    border-color: var(--error);
+}
+
+.wait-steps .step[data-status="failed"]>.icon {
+    color: var(--error);
+}
+
+.wait-steps .step[data-status="failed"] .step__badge {
+    background: var(--error-soft);
+    color: var(--error);
+}
+
+.peers {
+    font-size: 14px;
+}
+
+.failed-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.failed-list li {
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--warning-soft);
+    color: var(--warning);
+    font: 12px ui-monospace, Consolas, monospace;
+}
+
+.progress {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    overflow: hidden;
+}
+
+.progress__bar {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: inherit;
+    background: var(--primary);
+    transition: width .2s ease;
+}
+
+.progress[data-status="done"] .progress__bar {
+    background: var(--success);
+}
+
+.progress[data-status="failed"] .progress__bar {
+    background: var(--error);
+}
+
+.progress.is-indeterminate .progress__bar {
+    width: 35%;
+    animation: slide 1.2s ease-in-out infinite;
+}
+
+@keyframes slide {
+    0% {
+        margin-left: -35%;
+    }
+
+    100% {
+        margin-left: 100%;
+    }
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ---------- Bannières (créées par WaitingRoomPage) ---------- */
+.banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: var(--radius-m);
+    border: 1px solid;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.banner__text {
+    margin: 0;
+}
+
+.banner--error {
+    background: var(--error-soft);
+    border-color: var(--error);
+    color: var(--error);
+}
+
+.banner--warning {
+    background: var(--warning-soft);
+    border-color: var(--warning);
+    color: var(--warning);
+}
+
+.banner--success {
+    background: var(--success-soft);
+    border-color: var(--success);
+    color: var(--success);
+}
+
+/* ---------- Boutons ---------- */
+.room-actions,
+.receipt-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.room-actions .btn-ghost {
+    margin-left: auto;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 46px;
+    padding: 12px 20px;
+    border-radius: var(--radius-btn);
+    font-size: 15px;
+    font-weight: 600;
+    border: 1px solid transparent;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: var(--on-primary);
+}
+
+.btn-primary:hover:not(:disabled) {
+    filter: brightness(1.08);
+}
+
+.btn-primary:disabled {
+    background: var(--disabled);
+    color: var(--disabled-text);
+    cursor: not-allowed;
+}
+
+.btn-secondary {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--border);
+}
+
+.btn-secondary:hover:not(:disabled) {
+    background: var(--hover);
+}
+
+.btn-secondary:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.btn-ghost {
+    background: none;
+    color: var(--muted);
+}
+
+.btn-ghost:hover {
+    color: var(--primary);
+}
+
+.receipt-actions .btn-secondary {
+    flex: 1;
+}
+
+#vote-form .btn-primary {
+    width: 100%;
+}
+
+.spinner {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2.5px solid currentColor;
+    border-right-color: transparent;
+    animation: spin .8s linear infinite;
+}
+
+/* ---------- Bulletin ---------- */
+.vote-desc {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.vote-weight {
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.vote-fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+}
+
+.vote-fieldset legend {
+    padding: 0;
+    margin-bottom: 10px;
+}
+
+.choices {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.choice {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 10px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-btn);
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+}
+
+.choice:hover {
+    background: var(--hover);
+}
+
+.choice:has(input:checked) {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+}
+
+.choice:has(input:focus-visible) {
+    box-shadow: var(--ring-org);
+}
+
+.choice input {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    accent-color: var(--primary);
+}
+
+.choice__photo {
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.choice__label {
+    font-size: 16px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.vote-error {
+    color: var(--error);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* ---------- Reçu ---------- */
+.receipt-code {
+    padding: 18px;
+    text-align: center;
+    background: var(--success-soft);
+    color: var(--success);
+    border-radius: var(--radius-m);
+    font: 700 22px/1.3 ui-monospace, Consolas, monospace;
+    letter-spacing: .06em;
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
+.receipt-message {
+    min-height: 1.4em;
+    color: var(--success);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.receipt-message.is-error {
+    color: var(--error);
+}
+
+/* ---------- Dialogue ---------- */
+.dialog {
+    width: min(420px, calc(100% - 32px));
+    padding: 24px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+}
+
+.dialog::backdrop {
+    background: rgba(8, 12, 24, .55);
+}
+
+.dialog h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.dialog p {
+    color: var(--muted);
+}
+
+.dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+@media (max-width: 760px) {
+    .room {
+        padding: 24px 16px 32px;
+    }
+
+    .room-card {
+        padding: 20px;
+        border-radius: var(--radius-l);
+    }
+
+    .room-card h1 {
+        font-size: 22px;
+    }
+
+    .receipt-code {
+        font-size: 17px;
+    }
+
+    .receipt-actions,
+    .room-actions {
+        flex-direction: column;
+    }
+
+    .room-actions .btn-ghost {
+        margin-left: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .wait-steps .step[data-status="active"]>.icon,
+    .spinner,
+    .progress.is-indeterminate .progress__bar {
+        animation-duration: 3s;
+    }
+}

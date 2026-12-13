@@ -37,8 +37,7 @@ export const BATCH_SIZE = 20;
 // Silence maximal d'un voisin pendant une synchronisation
 const SYNC_TIMEOUT_MS = 10000;
 
-export const SYNC_EVENTS = ["synced", "sync-failed"];
-
+const SYNC_EVENTS = ["synced", "sync-failed", "progress"];
 
 // ----------------------------------------------------------------------
 // Registre simulé (Phase 1, en attendant celui de M3)
@@ -189,7 +188,7 @@ export class LedgerSync {
         if (this.started) {
             return this;
         }
-
+    console.log("[sync] LedgerSync.start() appelé | mesh =", Boolean(this.mesh), "| isHost =", this.mesh?.isHost);   // <-- AJOUT
         this.started = true;
 
         this.unsubscribes = [
@@ -237,7 +236,7 @@ export class LedgerSync {
         const start = message.payload.fromIndex;
 
         const rest = this.ledger.getBlocks().slice(start);
-
+    console.log("[sync][hôte] LEDGER_REQUEST de", from, "fromIndex =", message.payload.fromIndex);   // <-- AJOUT
         // Registre vide (ou rien de nouveau) : un seul message pour dire « terminé »
         if (rest.length === 0) {
 
@@ -260,16 +259,26 @@ export class LedgerSync {
     }
 
 
-    _sendBatch(peerId, fromIndex, blocks, isLast) {
+  _sendBatch(peerId, fromIndex, blocks, isLast) {
 
+    try {
         const reply = this.router.create(MESSAGE_TYPES.LEDGER_SYNC, {
             fromIndex,
             blocks,
             isLast
         });
 
-        return this.router.sendTo(peerId, reply);
+        const ok = this.router.sendTo(peerId, reply);
+
+        console.log("[sync][hôte] LEDGER_SYNC envoyé à", peerId, "| ok =", ok);   // <-- AJOUT
+
+        return ok;
+
+    } catch (e) {
+        console.error("[sync][hôte] création/envoi impossible :", e);   // <-- AJOUT
+        return false;
     }
+}
 
 
     // ------------------------------------------------------------------
@@ -321,7 +330,7 @@ export class LedgerSync {
 
 
     async _handleSync(message, from) {
-
+    console.log("[sync][électeur] LEDGER_SYNC de", from, "| attendu :", this.pending?.peerId);   // <-- AJOUT
         const { fromIndex, blocks, isLast } = message.payload;
 
         // On ne traite que les lots du voisin interrogé
@@ -352,6 +361,7 @@ export class LedgerSync {
 
                 await this.ledger.appendBlock(block);
 
+this._emit("progress", { received: this.ledger.getLength(), total: null });
             } catch (error) {
 
                 this._clearPending(error);

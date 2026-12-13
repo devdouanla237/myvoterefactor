@@ -50,7 +50,6 @@ function withTimeout(promise, ms, signal) {
 
 export class WaitingRoomPage {
     static HOST_TIMEOUT_MS = 10000;
-    static NEXT_PAGE = "vote.html";
     static JOIN_PAGE = "join-session.html";
     static SESSION_ID = /^[A-Z0-9]{8}$/;
     static MAX_FAILED_SHOWN = 5;
@@ -89,8 +88,28 @@ export class WaitingRoomPage {
         });
         const el = this.#el;
 
-        const sessionId = (new URLSearchParams(location.search).get("session") || "").trim().toUpperCase();
+        
+
+
+
+let sessionId = (new URLSearchParams(location.search).get("session") || "").trim().toUpperCase();
+
+if (!sessionId) {
+    // Repli : le Session ID saisi sur la page « Rejoindre » (sessionStorage)
+    try {
+       // sessionId = (JSON.parse(sessionStorage.getItem("p2pve.pendingJoin"))?.sessionId || "").toUpperCase();
+       sessionId="H7ZFL7M2"
+    } catch { /* ignoré */ }
+}
+
+console.log("[WaitingRoom] URL :", location.href, "| sessionId lu :", JSON.stringify(sessionId));
+
+
+
+
+
         this.#state.sessionId = sessionId;
+
         el["session-id"].textContent = sessionId || "—";
 
         el["btn-leave"].addEventListener("click", () => el["leave-dialog"].showModal());
@@ -99,7 +118,20 @@ export class WaitingRoomPage {
         el["leave-dialog"].addEventListener("click", e => { if (e.target === el["leave-dialog"]) el["leave-dialog"].close(); });
         el["btn-retry"].addEventListener("click", () => this.retry());
         el["btn-continue"].addEventListener("click", () => { if (this.#state.phase === "partial") this.#run("sync"); });
-        el["btn-vote"].addEventListener("click", () => { if (this.#state.phase === "ready") location.assign(WaitingRoomPage.NEXT_PAGE); });
+        el["btn-vote"].addEventListener("click", async () => {
+            if (this.#state.phase !== "ready") return;
+            // Même page, mêmes connexions PeerJS : on affiche le bulletin au lieu de naviguer
+            const node = this.#adapter.node;
+            console.log("[WaitingRoom] clic « Accéder au bulletin » | scrutin chargé :", Boolean(node.election),
+                "| blocs :", node.ledger.getLength(), "| pairs :", node.getPeers().length);
+            try {
+                const { startVote } = await import("./VotePage.js");
+                await startVote({ node, sessionId: this.#state.sessionId });
+                console.log("[WaitingRoom] VotePage démarrée");
+            } catch (error) {
+                console.error("[WaitingRoom] impossible de démarrer le vote :", error);
+            }
+        });
 
         window.addEventListener("offline", () => {
             const s = this.#state;
@@ -227,6 +259,7 @@ export class WaitingRoomPage {
                 { detail: { sessionId: s.sessionId, peers: s.peers.connected } }));
         } catch (err) {
             if (!alive()) return;
+              console.error("[WaitingRoom] échec étape", STEPS.find(x => s.steps[x] === "active") || from, err);
             const stepId = STEPS.find(x => s.steps[x] === "active") || from;
             this.#failActive(toCode(err, stepId));
             this.#render();
@@ -340,6 +373,8 @@ export class WaitingRoomPage {
 
     #renderSync() {
         const el = this.#el, status = this.#state.steps.sync, { received, total } = this.#state.sync;
+          console.log("[WaitingRoom] renderSync() : status =", status, "| received =", received, "| total =", total);
+        
         let pct = 0, text = "En attente", indeterminate = false;
         if (status === "done") {
             pct = 100;
