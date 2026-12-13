@@ -1,5 +1,4 @@
 import { generateSalt, hashToken, buildVoters, sha256Hex } from "./tokenHash.js";
-
 export class TokenHasher {
 
     #salt;

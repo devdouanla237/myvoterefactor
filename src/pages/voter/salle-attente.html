@@ -138,17 +138,17 @@
         </section>
 
         <!-- ===== Écran 3 : reçu (ids attendus par ReceiptScreen) ===== -->
-        <section class="room-card" id="screen-receipt" hidden>
+                <!-- Reçu de vote -->
+        <section class="room-card" id="receiptSection" hidden>
             <h1>Vote enregistré</h1>
             <p class="vote-desc">Conservez ce reçu : il permet de retrouver votre bulletin dans le registre, sans révéler votre choix.</p>
 
-            <p class="receipt-code" id="receipt-text"></p>
-            <p class="hint" id="receipt-meta"></p>
-            <p class="receipt-message" id="receipt-message" aria-live="polite"></p>
+            <p class="receipt-code" id="receiptCode"></p>
+            <p class="hint" id="receiptMeta"></p>
 
             <div class="receipt-actions">
-                <button type="button" class="btn-secondary" id="receipt-copy">Copier</button>
-                <button type="button" class="btn-secondary" id="receipt-download">Télécharger</button>
+                <button type="button" class="btn-secondary" id="copyReceipt">Copier</button>
+                <button type="button" class="btn-secondary" id="downloadReceipt">Télécharger</button>
             </div>
 
             <a class="btn-ghost" href="../../../index.html">← Retour à l'accueil</a>

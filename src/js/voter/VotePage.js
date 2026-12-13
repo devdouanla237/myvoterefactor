@@ -85,7 +85,7 @@ export class VotePage {
         $("screen-wait").hidden = true;
 
         if (!this.token) {
-            console.error("[VotePage] aucun jeton en sessionStorage (", JoinPage.PENDING_KEY, ")");
+            console.error("[VotePage] aucun jeton en sessionStorage (", PENDING_KEY, ")");
             return this._fatal(this.t.noToken);
         }
 
@@ -224,8 +224,7 @@ export class VotePage {
 
             console.log("[VotePage] vote réussi | reçu", receipt.receiptHash, "| bloc", receipt.index);
 
-            try { sessionStorage.removeItem(JoinPage.PENDING_KEY); } catch { /* ignoré */ }
-
+try { sessionStorage.removeItem(PENDING_KEY); } catch { /* ignoré */ }
             this._showReceipt(receipt);
 
         } catch (error) {
