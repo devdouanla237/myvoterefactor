@@ -22,8 +22,7 @@ import { Election } from "../election/Election.js";
 import { ElectionInfoSync } from "../election/ElectionInfoSync.js";
 import { network, hostSession } from "../NetworkManager/host.js";
 import { startMesh } from "../NetworkManager/mesh.js";
-import { loadRegistry } from "../organizer/RegistryVault.js";
-import { SessionStore } from "./SessionStore.js";          // adapter si le fichier est dans organizer/
+import { RegistryVault } from "../organizer/RegistryVault.js"; import { SessionStore } from "./SessionStore.js";          // adapter si le fichier est dans organizer/
 import { generateSalt, buildVoters } from "./tokenHash.js";
 
 const DRAFT_KEY = "p2pve.ballotDraft";
@@ -89,7 +88,7 @@ const fill = (text, vars = {}) => text.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?
 
 
 class LaunchPage {
-
+    #registryVault = new RegistryVault();
     #store = new SessionStore();
     #draft = null;
     #entries = [];
@@ -114,9 +113,50 @@ class LaunchPage {
         if (!this.#draft && !this.#stored) return this.#blockWith("noDraft", "create-scrutin.html");
 
         if (!this.#stored) {
-            const registry = await loadRegistry();
-            this.#entries = registry.entries;
-            if (!this.#entries.length) return this.#blockWith("noRegistry", "registre.html");
+
+            console.log("[Lancement] Lecture du registre des électeurs...");
+
+            try {
+                const registry = await this.#registryVault.load();
+
+                console.log("[Lancement] État du registre :", registry.status);
+
+                // Vérifier si le registre a été correctement chargé
+                if (registry.status !== "ok") {
+
+                    console.warn(
+                        "[Lancement] Impossible de charger le registre :",
+                        registry.status
+                    );
+
+                    return this.#blockWith("noRegistry", "registre.html");
+                }
+
+                // Récupérer les électeurs
+                this.#entries = registry.entries;
+
+                console.log(
+                    "[Lancement] Nombre d'électeurs chargés :",
+                    this.#entries.length
+                );
+
+                // Vérifier que le registre contient des électeurs
+                if (this.#entries.length === 0) {
+
+                    console.warn("[Lancement] Le registre est vide.");
+
+                    return this.#blockWith("noRegistry", "registre.html");
+                }
+
+            } catch (error) {
+
+                console.error(
+                    "[Lancement] Erreur pendant la lecture du registre :",
+                    error
+                );
+
+                return this.#blockWith("noRegistry", "registre.html");
+            }
         }
 
         this.#bindEvents();
