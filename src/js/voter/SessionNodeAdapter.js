@@ -1,7 +1,7 @@
 import { SessionNode } from "../NetworkManager/SessionNode.js";
 import { TokenHasher } from "../organizer/TokenHasher.js";
 import { JoinPage } from "./JoinPage.js";
-
+import { PENDING_KEY } from "./EligibilityService.js";
 const makeError = code => Object.assign(new Error(code), { code });
 
 export class SessionNodeAdapter {
@@ -95,8 +95,7 @@ export class SessionNodeAdapter {
 
     async #checkToken(election) {
         let pending = null;
-        try { pending = JSON.parse(sessionStorage.getItem(JoinPage.PENDING_KEY) || "null"); } catch { /* ignoré */ }
-        if (!pending?.token) return;
+try { pending = JSON.parse(sessionStorage.getItem(PENDING_KEY) || "null"); } catch { /* ignoré */ }        if (!pending?.token) return;
 
         const tokenHash = await new TokenHasher(election.salt).hash(pending.token);
         if (!election.isAuthorized(tokenHash)) throw makeError("INVALID_TOKEN");

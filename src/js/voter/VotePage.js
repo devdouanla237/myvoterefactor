@@ -6,11 +6,9 @@
  * Les libellés viennent du réseau : toujours insérés avec textContent.
  */
 
-import { JoinPage } from "./JoinPage.js";
-import { EligibilityService } from "./EligibilityService.js";
+import { EligibilityService, PENDING_KEY } from "./EligibilityService.js";
 import { VoteService } from "./VoteService.js";
 import { ReceiptScreen } from "./ReceiptScreen.js";
-
 const $ = id => document.getElementById(id);
 
 const TEXT = {
@@ -56,7 +54,7 @@ const TEXT = {
 
 function readToken() {
     try {
-        return JSON.parse(sessionStorage.getItem(JoinPage.PENDING_KEY))?.token ?? null;
+        return JSON.parse(sessionStorage.getItem(PENDING_KEY))?.token ?? null;
     } catch {
         return null;
     }
@@ -250,18 +248,47 @@ export class VotePage {
         }
     }
 
-    _showReceipt(receipt) {
+   
+    
+_showReceipt(receipt) {
 
-        console.log("[VotePage] affichage du reçu", receipt.receiptHash);
+    console.log("[VotePage] affichage du reçu", receipt.receiptHash);
 
-        $("screen-vote").hidden = true;
-        $("vote-fatal").hidden = true;
+    $("screen-vote").hidden = true;
+    $("vote-fatal").hidden = true;
 
-        const date = new Date(receipt.timestamp).toLocaleString(document.documentElement.lang || "fr");
+    // 1. ReceiptScreen affiche le code et prépare copie et téléchargement
+    this.receiptScreen.show(receipt);
 
-        $("receipt-meta").textContent = this.t.meta(receipt.title, receipt.index, date);
-        this.receiptScreen.show(receipt.receiptHash);      // ReceiptScreen existant : affiche, copie, télécharge
-    }
+    // 2. VotePage remplace la ligne meta par la version traduite
+    const date = new Date(receipt.timestamp).toLocaleString(document.documentElement.lang || "fr");
+    const meta = $("receiptMeta");
+    if (meta) meta.textContent = this.t.meta(receipt.title, receipt.index, date);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     _fatal(message) {
 
