@@ -4,6 +4,7 @@ import { MessageRouter, MESSAGE_TYPES } from "./router.js";
 import { PeerMesh } from "./mesh.js";
 import { PeerReconnector } from "./reconnect.js";
 import { LedgerSync } from "./sync.js";
+import { BlockGossip } from "./BlockGossip.js";
 import { ElectionInfoSync } from "../election/ElectionInfoSync.js";
 import { Ledger } from "../ledger/Ledger.js";
 
@@ -18,6 +19,7 @@ export class SessionNode {
     #mesh = null;
     #reconnector = null;
     #sync = null;
+    #gossip = null;
     #electionSync = null;
 
     /**
@@ -85,6 +87,9 @@ export class SessionNode {
             router: this.#router
         }).start();
 
+        // BALLOT_BLOCK : les votes des autres nœuds entrent dans notre registre
+        this.#gossip = new BlockGossip({ router: this.#router, ledger: this.#ledger }).start();
+
         // ELECTION_REQUEST / ELECTION_INFO : à ajouter à router.js (étape 3).
         // D'ici là, on ignore ce module au lieu de planter.
         if (MESSAGE_TYPES.ELECTION_REQUEST && MESSAGE_TYPES.ELECTION_INFO) {
@@ -110,12 +115,13 @@ export class SessionNode {
 
     leave() {
         this.#electionSync?.stop();
+        this.#gossip?.stop();
         this.#sync?.stop();
         this.#reconnector?.stop();
         this.#mesh?.stop();
         this.#router.detach();
         this.#network.destroy();
-        this.#electionSync = this.#sync = this.#reconnector = this.#mesh = null;
+        this.#electionSync = this.#gossip = this.#sync = this.#reconnector = this.#mesh = null;
     }
 }
 
