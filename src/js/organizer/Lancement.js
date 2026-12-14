@@ -16,7 +16,8 @@
  *
  * La clé privée n'est jamais envoyée sur le réseau (elle ne sert qu'à la clôture, KEY_REVEAL).
  */
-
+import { BlockGossip } from "../NetworkManager/BlockGossip.js";
+import { router } from "../NetworkManager/router.js";
 import { generateKeyPair } from "../crypto/keys.js";
 import { Election } from "../election/Election.js";
 import { ElectionInfoSync } from "../election/ElectionInfoSync.js";
@@ -348,6 +349,7 @@ this.#ledger = new Ledger({
     validator: new BlockValidator({ isAuthorized: h => this.#election.isAuthorized(h) })
 });
 this.#sync = startSync({ ledger: this.#ledger, mesh: this.#mesh });
+new BlockGossip({ router, ledger: this.#ledger }).start();
 console.log("[lancement] LedgerSync démarré | blocs =", this.#ledger.getLength());
 
 try {
