@@ -1,61 +1,232 @@
-diff --git a/src/js/voter/EligibilityService.js b/src/js/voter/EligibilityService.js
-index 286773e..5415c4e 100644
---- a/src/js/voter/EligibilityService.js
-+++ b/src/js/voter/EligibilityService.js
-@@ -6,7 +6,7 @@
-  * le tokenHash à la liste de l'élection et au registre.
-  */
- 
--import { hashToken } from "../organizer/tokenHash.js";
-+import { TokenHasher } from "../organizer/TokenHasher.js";
- 
- /** Clé sessionStorage : saisie de la page « Rejoindre », lue par la page de vote. */
- export const PENDING_KEY = "p2pve.voter.pending";
+diff --git a/src/js/voter/DuplicateGuard.js b/src/js/voter/DuplicateGuard.js
+new file mode 100644
+index 0000000..3052f06
+--- /dev/null
++++ b/src/js/voter/DuplicateGuard.js
+@@ -0,0 +1,65 @@
++/**
++ * DuplicateGuard.js : réaction à une tentative de double vote.
++ *   - playAlertSound() : double bip généré par le navigateur (aucun fichier audio à fournir)
++ *   - lockElement(el)  : rend une zone totalement inerte (plus de clic, de saisie ni de focus clavier)
++ *
++ * Pour utiliser un fichier à la place du bip : mettez-le dans public/sounds/already-voted.mp3
++ * et remplacez le corps de playAlertSound() par
++ *   new Audio(new URL("sounds/already-voted.mp3", document.baseURI)).play().catch(() => {});
++ */
++
++let audioContext = null;
++
++export function playAlertSound() {
++
++    try {
++
++        const Context = globalThis.AudioContext ?? globalThis.webkitAudioContext;
++
++        if (!Context) {
++            return;
++        }
++
++        audioContext ??= new Context();
++
++        // Le navigateur peut créer le contexte « suspendu » tant qu'il n'y a pas eu de geste
++        audioContext.resume?.();
++
++        [0, 0.28].forEach((delay, i) => {
++
++            const start = audioContext.currentTime + delay;
++            const oscillator = audioContext.createOscillator();
++            const gain = audioContext.createGain();
++
++            oscillator.type = "square";
++            oscillator.frequency.value = i === 0 ? 440 : 330;
++
++            gain.gain.setValueAtTime(0.0001, start);
++            gain.gain.exponentialRampToValueAtTime(0.18, start + 0.02);
++            gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.24);
++
++            oscillator.connect(gain).connect(audioContext.destination);
++            oscillator.start(start);
++            oscillator.stop(start + 0.26);
++        });
++
++    } catch {
++        /* son indisponible : le message reste affiché */
++    }
++}
++
++
++/** Désactive tous les contrôles de la zone et la rend non interactive. */
++export function lockElement(element) {
++
++    if (!element) {
++        return;
++    }
++
++    element.querySelectorAll("input, button, select, textarea").forEach(control => {
++        control.disabled = true;
++    });
++
++    element.inert = true;                       // plus de clic, de focus ni de clavier
++    element.setAttribute("aria-disabled", "true");
++}
 diff --git a/src/js/voter/VotePage.js b/src/js/voter/VotePage.js
-index bc32d8e..123b69a 100644
+index 98a4aea..fa20c71 100644
 --- a/src/js/voter/VotePage.js
 +++ b/src/js/voter/VotePage.js
-@@ -85,7 +85,7 @@ export class VotePage {
-         $("screen-wait").hidden = true;
+@@ -9,6 +9,7 @@
+ import { EligibilityService, PENDING_KEY } from "./EligibilityService.js";
+ import { VoteService } from "./VoteService.js";
+ import { ReceiptScreen } from "./ReceiptScreen.js";
++import { playAlertSound, lockElement } from "./DuplicateGuard.js";
+ const $ = id => document.getElementById(id);
  
-         if (!this.token) {
--            console.error("[VotePage] aucun jeton en sessionStorage (", JoinPage.PENDING_KEY, ")");
-+            console.error("[VotePage] aucun jeton en sessionStorage (", PENDING_KEY, ")");
-             return this._fatal(this.t.noToken);
+ const TEXT = {
+@@ -20,6 +21,7 @@ const TEXT = {
+         sending: "Envoi du vote…",
+         meta: (title, index, date) => `${title} · bloc n° ${index} · ${date}`,
+         noToken: "Jeton introuvable : repassez par la page « Rejoindre ».",
++        duplicate: "⚠ Vous avez déjà voté. Un jeton ne permet qu'un seul vote : le bulletin est verrouillé. Si ce n'est pas vous, contactez l'organisateur.",
+         errors: {
+             INVALID_TOKEN: "Ce jeton n'est pas autorisé pour ce scrutin.",
+             DUPLICATE_TOKEN: "Ce jeton a déjà été utilisé pour voter.",
+@@ -39,6 +41,7 @@ const TEXT = {
+         sending: "Sending your vote…",
+         meta: (title, index, date) => `${title} · block #${index} · ${date}`,
+         noToken: "Token not found: go back to the « Join » page.",
++        duplicate: "⚠ You have already voted. A token allows only one vote: the ballot is locked. If this was not you, contact the organizer.",
+         errors: {
+             INVALID_TOKEN: "This token is not authorized for this election.",
+             DUPLICATE_TOKEN: "This token has already been used to vote.",
+@@ -70,6 +73,11 @@ export class VotePage {
+         this.ledger = node.ledger;
+         this.token = readToken();
+         this.receiptScreen = new ReceiptScreen();
++        this.tokenHash = null;
++        this.locked = false;     // double vote détecté : plus aucune interaction possible
++        this.casting = false;    // notre propre vote est en cours d'envoi
++        this.done = false;       // notre vote est enregistré
++        this.cleanups = [];
+     }
+ 
+     get t() {
+@@ -124,6 +132,12 @@ export class VotePage {
+             }
          }
  
-@@ -224,7 +224,7 @@ export class VotePage {
++        this.tokenHash = check.tokenHash ?? null;
++
++        if (!check.ok && check.code === "DUPLICATE_TOKEN") {
++            return this._duplicate();
++        }
++
+         if (!check.ok) {
+             return this._fatal(this.t.errors[check.code] ?? this.t.errors.DEFAULT);
+         }
+@@ -137,6 +151,7 @@ export class VotePage {
+         console.log("[VotePage]", this.election.choices.length, "choix affichés");
+         $("vote-form").addEventListener("submit", event => this.submit(event));
+         $("screen-vote").hidden = false;
++        this._watchDuplicates();
+         this.refresh();
+     }
+ 
+@@ -199,7 +214,55 @@ export class VotePage {
+ 
+     refresh() {
+ 
+-        $("vote-submit").disabled = this.election.checkSelection(this.getSelection()) !== null;
++        $("vote-submit").disabled = this.locked
++            || this.election.checkSelection(this.getSelection()) !== null;
++    }
++
++    // ------------------------------------------------------------------
++    // Double vote : avertissement, son, verrouillage de la page
++    // ------------------------------------------------------------------
++
++    /** Surveille un vote du même jeton arrivant d'ailleurs (autre onglet, autre appareil, pair). */
++    _watchDuplicates() {
++
++        // 1. Un bloc portant notre tokenHash entre dans le registre sans que ce soit le nôtre
++        this.cleanups.push(this.ledger.onBlockAdded(block => {
++            if (!this.casting && !this.done && block.tokenHash === this.tokenHash) {
++                console.warn("[VotePage] un autre vote avec ce jeton vient d'arriver dans le registre");
++                this._duplicate();
++            }
++        }));
++
++        // 2. Un pair refuse un bloc pour DUPLICATE_TOKEN
++        try {
++            const off = this.node.router.registerHandler("REJECT", message => {
++                const { reason, tokenHash } = message?.payload ?? {};
++                if (reason === "DUPLICATE_TOKEN" && tokenHash === this.tokenHash && !this.locked) {
++                    this._duplicate();
++                }
++            });
++            if (typeof off === "function") this.cleanups.push(off);
++        } catch (error) {
++            console.warn("[VotePage] écoute de REJECT impossible :", error);
++        }
++    }
++
++    _duplicate() {
++
++        if (this.locked) {
++            return;
++        }
++
++        this.locked = true;
++        this.cleanups.forEach(off => { try { off(); } catch { /* ignoré */ } });
++        this.cleanups = [];
++
++        // Plus aucun clic possible sur « Voter » ni sur les choix
++        lockElement($("screen-vote"));
++        $("vote-submit").disabled = true;
++
++        this._fatal(this.t.duplicate);
++        playAlertSound();
+     }
+ 
+     // ------------------------------------------------------------------
+@@ -208,6 +271,10 @@ export class VotePage {
+ 
+         event.preventDefault();
+ 
++        if (this.locked || this.casting) {
++            return;
++        }
++
+         console.log("[VotePage] submit | choix :", this.getSelection().length);
+ 
+         const label = $("vote-label");
+@@ -217,10 +284,12 @@ export class VotePage {
+         $("vote-spinner").hidden = false;
+         label.textContent = this.t.sending;
+         this._error("");
++        this.casting = true;
+ 
+         try {
+ 
+             const receipt = await this.voteService.cast(this.token, this.getSelection());
++            this.done = true;
  
              console.log("[VotePage] vote réussi | reçu", receipt.receiptHash, "| bloc", receipt.index);
  
--            try { sessionStorage.removeItem(JoinPage.PENDING_KEY); } catch { /* ignoré */ }
-+            try { sessionStorage.removeItem(PENDING_KEY); } catch { /* ignoré */ }
+@@ -233,7 +302,9 @@ try { sessionStorage.removeItem(PENDING_KEY); } catch { /* ignoré */ }
  
-             this._showReceipt(receipt);
+             const message = this.t.errors[error.code] ?? this.t.errors.DEFAULT;
  
-diff --git a/src/pages/voter/salle-attente.html b/src/pages/voter/salle-attente.html
-index 332084c..4e5ba87 100644
---- a/src/pages/voter/salle-attente.html
-+++ b/src/pages/voter/salle-attente.html
-@@ -154,6 +154,22 @@
-             <a class="btn-ghost" href="../../../index.html">← Retour à l'accueil</a>
-         </section>
+-            if (["DUPLICATE_TOKEN", "ELECTION_CLOSED", "INVALID_TOKEN"].includes(error.code)) {
++            if (error.code === "DUPLICATE_TOKEN") {
++                this._duplicate();
++            } else if (["ELECTION_CLOSED", "INVALID_TOKEN"].includes(error.code)) {
+                 this._fatal(message);
+             } else {
+                 this._error(message);
+@@ -242,6 +313,7 @@ try { sessionStorage.removeItem(PENDING_KEY); } catch { /* ignoré */ }
  
-+        <!-- Reçu de vote -->
-+        <section class="room-card" id="receiptSection" hidden>
-+            <h1>Vote enregistré</h1>
-+            <p class="vote-desc">Conservez ce reçu : il permet de retrouver votre bulletin dans le registre, sans révéler votre choix.</p>
-+
-+            <p class="receipt-code" id="receiptCode"></p>
-+            <p class="hint" id="receiptMeta"></p>
-+
-+            <div class="receipt-actions">
-+                <button type="button" class="btn-secondary" id="copyReceipt">Copier</button>
-+                <button type="button" class="btn-secondary" id="downloadReceipt">Télécharger</button>
-+            </div>
-+
-+            <a class="btn-ghost" href="../../../index.html">← Retour à l'accueil</a>
-+        </section>
-+
-     </main>
+         } finally {
  
++            this.casting = false;
+             label.textContent = original;
+             $("vote-spinner").hidden = true;
+         }

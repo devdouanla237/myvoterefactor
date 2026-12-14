@@ -9,6 +9,7 @@
 import { EligibilityService, PENDING_KEY } from "./EligibilityService.js";
 import { VoteService } from "./VoteService.js";
 import { ReceiptScreen } from "./ReceiptScreen.js";
+import { playAlertSound, lockElement } from "./DuplicateGuard.js";
 const $ = id => document.getElementById(id);
 
 const TEXT = {
@@ -20,6 +21,7 @@ const TEXT = {
         sending: "Envoi du vote…",
         meta: (title, index, date) => `${title} · bloc n° ${index} · ${date}`,
         noToken: "Jeton introuvable : repassez par la page « Rejoindre ».",
+        duplicate: "⚠ Vous avez déjà voté. Un jeton ne permet qu'un seul vote : le bulletin est verrouillé. Si ce n'est pas vous, contactez l'organisateur.",
         errors: {
             INVALID_TOKEN: "Ce jeton n'est pas autorisé pour ce scrutin.",
             DUPLICATE_TOKEN: "Ce jeton a déjà été utilisé pour voter.",
@@ -39,6 +41,7 @@ const TEXT = {
         sending: "Sending your vote…",
         meta: (title, index, date) => `${title} · block #${index} · ${date}`,
         noToken: "Token not found: go back to the « Join » page.",
+        duplicate: "⚠ You have already voted. A token allows only one vote: the ballot is locked. If this was not you, contact the organizer.",
         errors: {
             INVALID_TOKEN: "This token is not authorized for this election.",
             DUPLICATE_TOKEN: "This token has already been used to vote.",
@@ -70,6 +73,11 @@ export class VotePage {
         this.ledger = node.ledger;
         this.token = readToken();
         this.receiptScreen = new ReceiptScreen();
+        this.tokenHash = null;
+        this.locked = false;     // double vote détecté : plus aucune interaction possible
+        this.casting = false;    // notre propre vote est en cours d'envoi
+        this.done = false;       // notre vote est enregistré
+        this.cleanups = [];
     }
 
     get t() {
@@ -124,6 +132,12 @@ export class VotePage {
             }
         }
 
+        this.tokenHash = check.tokenHash ?? null;
+
+        if (!check.ok && check.code === "DUPLICATE_TOKEN") {
+            return this._duplicate();
+        }
+
         if (!check.ok) {
             return this._fatal(this.t.errors[check.code] ?? this.t.errors.DEFAULT);
         }
@@ -137,6 +151,7 @@ export class VotePage {
         console.log("[VotePage]", this.election.choices.length, "choix affichés");
         $("vote-form").addEventListener("submit", event => this.submit(event));
         $("screen-vote").hidden = false;
+        this._watchDuplicates();
         this.refresh();
     }
 
@@ -199,7 +214,55 @@ export class VotePage {
 
     refresh() {
 
-        $("vote-submit").disabled = this.election.checkSelection(this.getSelection()) !== null;
+        $("vote-submit").disabled = this.locked
+            || this.election.checkSelection(this.getSelection()) !== null;
+    }
+
+    // ------------------------------------------------------------------
+    // Double vote : avertissement, son, verrouillage de la page
+    // ------------------------------------------------------------------
+
+    /** Surveille un vote du même jeton arrivant d'ailleurs (autre onglet, autre appareil, pair). */
+    _watchDuplicates() {
+
+        // 1. Un bloc portant notre tokenHash entre dans le registre sans que ce soit le nôtre
+        this.cleanups.push(this.ledger.onBlockAdded(block => {
+            if (!this.casting && !this.done && block.tokenHash === this.tokenHash) {
+                console.warn("[VotePage] un autre vote avec ce jeton vient d'arriver dans le registre");
+                this._duplicate();
+            }
+        }));
+
+        // 2. Un pair refuse un bloc pour DUPLICATE_TOKEN
+        try {
+            const off = this.node.router.registerHandler("REJECT", message => {
+                const { reason, tokenHash } = message?.payload ?? {};
+                if (reason === "DUPLICATE_TOKEN" && tokenHash === this.tokenHash && !this.locked) {
+                    this._duplicate();
+                }
+            });
+            if (typeof off === "function") this.cleanups.push(off);
+        } catch (error) {
+            console.warn("[VotePage] écoute de REJECT impossible :", error);
+        }
+    }
+
+    _duplicate() {
+
+        if (this.locked) {
+            return;
+        }
+
+        this.locked = true;
+        this.cleanups.forEach(off => { try { off(); } catch { /* ignoré */ } });
+        this.cleanups = [];
+
+        // Plus aucun clic possible sur « Voter » ni sur les choix
+        lockElement($("screen-vote"));
+        $("vote-submit").disabled = true;
+
+        this._fatal(this.t.duplicate);
+        playAlertSound();
     }
 
     // ------------------------------------------------------------------
@@ -207,6 +270,10 @@ export class VotePage {
     async submit(event) {
 
         event.preventDefault();
+
+        if (this.locked || this.casting) {
+            return;
+        }
 
         console.log("[VotePage] submit | choix :", this.getSelection().length);
 
@@ -217,10 +284,12 @@ export class VotePage {
         $("vote-spinner").hidden = false;
         label.textContent = this.t.sending;
         this._error("");
+        this.casting = true;
 
         try {
 
             const receipt = await this.voteService.cast(this.token, this.getSelection());
+            this.done = true;
 
             console.log("[VotePage] vote réussi | reçu", receipt.receiptHash, "| bloc", receipt.index);
 
@@ -233,7 +302,9 @@ try { sessionStorage.removeItem(PENDING_KEY); } catch { /* ignoré */ }
 
             const message = this.t.errors[error.code] ?? this.t.errors.DEFAULT;
 
-            if (["DUPLICATE_TOKEN", "ELECTION_CLOSED", "INVALID_TOKEN"].includes(error.code)) {
+            if (error.code === "DUPLICATE_TOKEN") {
+                this._duplicate();
+            } else if (["ELECTION_CLOSED", "INVALID_TOKEN"].includes(error.code)) {
                 this._fatal(message);
             } else {
                 this._error(message);
@@ -242,6 +313,7 @@ try { sessionStorage.removeItem(PENDING_KEY); } catch { /* ignoré */ }
 
         } finally {
 
+            this.casting = false;
             label.textContent = original;
             $("vote-spinner").hidden = true;
         }
