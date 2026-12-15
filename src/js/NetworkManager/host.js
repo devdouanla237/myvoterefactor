@@ -1,4 +1,4 @@
-import NetworkManager from "./network.js";
+import NetworkManager from "./NetworkManager.js";
 import { SessionConnector } from "./SessionConnector.js";
 
 // Instance partagée (export historique)

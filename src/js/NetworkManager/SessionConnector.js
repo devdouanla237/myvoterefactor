@@ -1,6 +1,18 @@
+// ============================================================
+// 1. CONFIGURATION
+// ============================================================
+
+// Un Session ID doit contenir exactement 8 caractères.
 export const SESSION_ID_PATTERN = /^[A-Z0-9]{8}$/;
+
+// Délai maximal pour démarrer ou rejoindre une session.
 export const HOST_TIMEOUT_MS = 10000;
 export const JOIN_TIMEOUT_MS = 10000;
+
+
+// ============================================================
+// 2. CODES DES ERREURS
+// ============================================================
 
 export const SESSION_ERRORS = Object.freeze({
     INVALID_SESSION_ID: "INVALID_SESSION_ID",
@@ -11,142 +23,361 @@ export const SESSION_ERRORS = Object.freeze({
     NETWORK_ERROR: "NETWORK_ERROR"
 });
 
-const MESSAGES = Object.freeze({
+
+// Messages affichés à l'utilisateur.
+const MESSAGES = {
     INVALID_SESSION_ID: "Le Session ID est invalide.",
-    SESSION_NOT_FOUND: "Session introuvable. Vérifiez le Session ID ou demandez à l'organisateur s'il a bien démarré.",
-    SESSION_ID_TAKEN: "Ce Session ID est déjà utilisé",
-    HOST_ALREADY_STARTED: "Hôte déjà démarré",
-    TIMEOUT: "L'organisateur ne répond pas (délai de 10 secondes dépassé). Réessayez dans un instant.",
-    NETWORK_ERROR: "Problème de connexion réseau. Vérifiez votre connexion Internet puis réessayez."
-});
+    SESSION_NOT_FOUND: "Session introuvable. Vérifiez le Session ID.",
+    SESSION_ID_TAKEN: "Ce Session ID est déjà utilisé.",
+    HOST_ALREADY_STARTED: "L'hôte est déjà démarré.",
+    TIMEOUT: "Le délai de 10 secondes est dépassé.",
+    NETWORK_ERROR: "Problème de connexion réseau."
+};
+
+
+// ============================================================
+// 3. CLASSE DES ERREURS PERSONNALISÉES
+// ============================================================
 
 export class SessionError extends Error {
-    constructor(code, detail) {
+
+    constructor(code, detail = null) {
+
         super(MESSAGES[code] || "Erreur inconnue.");
+
         this.name = "SessionError";
         this.code = code;
         this.detail = detail;
     }
 }
 
+
+// ============================================================
+// 4. CLASSE SESSION CONNECTOR
+// ============================================================
+
 export class SessionConnector {
 
+    // Gestionnaire réseau.
     #network;
+
+    // Indique si l'utilisateur est organisateur.
     #isHost = false;
+
+    // Indique si le démarrage est en cours.
     #starting = false;
 
+
+    // --------------------------------------------------------
+    // CONSTRUCTEUR
+    // --------------------------------------------------------
+
     constructor(network) {
+
         if (!network) {
             throw new Error("NetworkManager requis.");
         }
+
         this.#network = network;
     }
 
-    get isHost() { return this.#isHost; }
 
-    // ------------------------------------------------------------ hôte
-    // Après un échec, le réseau est détruit : recharger la page pour réessayer.
+    // --------------------------------------------------------
+    // ACCESSEUR : SAVOIR SI L'UTILISATEUR EST HÔTE
+    // --------------------------------------------------------
+
+    get isHost() {
+        return this.#isHost;
+    }
+
+
+    // ========================================================
+    // 5. DÉMARRER UNE SESSION EN TANT QU'ORGANISATEUR
+    // ========================================================
+
     async host(sessionId) {
 
+        console.log("[SessionConnector] Démarrage de la session :", sessionId);
+
+
+        // Vérifier si une session est déjà en cours de démarrage.
         if (this.#isHost || this.#starting) {
             throw new SessionError(SESSION_ERRORS.HOST_ALREADY_STARTED);
         }
 
-        if (typeof sessionId !== "string" || !SESSION_ID_PATTERN.test(sessionId)) {
+
+        // Vérifier le format du Session ID.
+        if (
+            typeof sessionId !== "string" ||
+            !SESSION_ID_PATTERN.test(sessionId)
+        ) {
             throw new SessionError(SESSION_ERRORS.INVALID_SESSION_ID);
         }
 
+
         this.#starting = true;
-        let timer;
 
         try {
-            const timeout = new Promise((_, reject) => {
-                timer = setTimeout(
-                    () => reject(new SessionError(SESSION_ERRORS.TIMEOUT)),
-                    HOST_TIMEOUT_MS
-                );
-            });
 
-            await Promise.race([this.#network.init(sessionId), timeout]);
+            // Démarrer le réseau avec un délai maximal de 10 secondes.
+            await this.#startNetwork(sessionId, HOST_TIMEOUT_MS);
 
+            // Le réseau est prêt : l'utilisateur devient hôte.
             this.#isHost = true;
+
+            console.log("[SessionConnector] Session créée :", sessionId);
+
             return sessionId;
 
         } catch (error) {
 
-            this.#network.destroy();
+            console.error("[SessionConnector] Échec du démarrage :", error);
+
+            // En cas d'échec, fermer le réseau.
+           // this.#network.destroy();
+
             this.#isHost = false;
 
-            if (error instanceof SessionError) throw error;
-
-            if (error?.type === "unavailable-id") {
-                throw new SessionError(SESSION_ERRORS.SESSION_ID_TAKEN, error.message);
+            // Identifier le type d'erreur.
+            if (error instanceof SessionError) {
+                throw error;
             }
 
-            throw new SessionError(SESSION_ERRORS.NETWORK_ERROR, error?.message);
+            if (error?.type === "unavailable-id") {
+                throw new SessionError(
+                    SESSION_ERRORS.SESSION_ID_TAKEN,
+                    error.message
+                );
+            }
+
+            throw new SessionError(
+                SESSION_ERRORS.NETWORK_ERROR,
+                error?.message
+            );
 
         } finally {
-            clearTimeout(timer);
+
+            // Le démarrage est terminé.
             this.#starting = false;
         }
     }
 
-    // --------------------------------------------------------- invité
+
+    // ========================================================
+    // 6. MÉTHODE POUR INITIALISER LE RÉSEAU AVEC TIMEOUT
+    // ========================================================
+
+    async #startNetwork(sessionId, duration) {
+
+        let timer;
+
+        const timeout = new Promise((resolve, reject) => {
+
+            timer = setTimeout(() => {
+
+                reject(
+                    new SessionError(SESSION_ERRORS.TIMEOUT)
+                );
+
+            }, duration);
+
+        });
+
+        try {
+
+            // Attendre l'initialisation du réseau ou le timeout.
+            await Promise.race([
+                this.#network.init(sessionId),
+                timeout
+            ]);
+
+        } finally {
+
+            // Supprimer le minuteur.
+            clearTimeout(timer);
+        }
+    }
+
+
+    // ========================================================
+    // 7. REJOINDRE UNE SESSION EN TANT QUE PARTICIPANT
+    // ========================================================
+
     join(sessionId) {
 
-        const network = this.#network;
+        console.log("[SessionConnector] Tentative de connexion :", sessionId);
+
+
+        // Nettoyer et normaliser le Session ID.
         const id = String(sessionId ?? "").trim().toUpperCase();
 
+
+        // Vérifier le format.
         if (!SESSION_ID_PATTERN.test(id)) {
-            return Promise.reject(new SessionError(SESSION_ERRORS.INVALID_SESSION_ID));
+
+            return Promise.reject(
+                new SessionError(SESSION_ERRORS.INVALID_SESSION_ID)
+            );
         }
+
+
+        const network = this.#network;
+
 
         return new Promise((resolve, reject) => {
 
-            let settled = false;
-            let timerId = null;
+            let timer;
+            let finished = false;
+
+
+            // ------------------------------------------------
+            // Nettoyer les événements et le minuteur.
+            // ------------------------------------------------
 
             const cleanup = () => {
-                clearTimeout(timerId);
+
+                clearTimeout(timer);
+
                 network.off("connection", onConnection);
                 network.off("error", onError);
+
             };
 
-            const finish = (action, value) => {
-                if (settled) return;
-                settled = true;
+
+            // ------------------------------------------------
+            // Terminer la connexion une seule fois.
+            // ------------------------------------------------
+
+            const finish = (success, value) => {
+
+                if (finished) return;
+
+                finished = true;
+
                 cleanup();
-                action(value);
+
+                if (success) {
+                    resolve(value);
+                } else {
+                    reject(value);
+                }
             };
 
-            const fail = (code, detail) =>
-                finish(reject, new SessionError(code, detail));
 
-            // Succès seulement si le pair connecté est l'hôte (id = Session ID)
+            // ------------------------------------------------
+            // Réception d'une connexion.
+            // ------------------------------------------------
+
             function onConnection(peerId) {
-                if (peerId === id) finish(resolve, id);
+
+                console.log("[SessionConnector] Pair connecté :", peerId);
+
+                // Vérifier que le pair connecté est bien l'organisateur.
+                if (peerId === id) {
+                    finish(true, id);
+                }
             }
 
-            function onError(err) {
-                const detail = err?.message ?? String(err?.type ?? "inconnue");
-                fail(err?.type === "peer-unavailable"
-                    ? SESSION_ERRORS.SESSION_NOT_FOUND
-                    : SESSION_ERRORS.NETWORK_ERROR, detail);
+
+            // ------------------------------------------------
+            // Gestion des erreurs réseau.
+            // ------------------------------------------------
+
+            function onError(error) {
+
+                console.error("[SessionConnector] Erreur :", error);
+
+                if (error?.type === "peer-unavailable") {
+
+                    finish(
+                        false,
+                        new SessionError(SESSION_ERRORS.SESSION_NOT_FOUND)
+                    );
+
+                    return;
+                }
+
+                finish(
+                    false,
+                    new SessionError(
+                        SESSION_ERRORS.NETWORK_ERROR,
+                        error?.message
+                    )
+                );
             }
 
-            timerId = setTimeout(() => fail(SESSION_ERRORS.TIMEOUT), JOIN_TIMEOUT_MS);
 
-            // On écoute AVANT de se connecter pour ne rien rater
+            // ------------------------------------------------
+            // Démarrer le délai d'attente.
+            // ------------------------------------------------
+
+            timer = setTimeout(() => {
+
+                finish(
+                    false,
+                    new SessionError(SESSION_ERRORS.TIMEOUT)
+                );
+
+            }, JOIN_TIMEOUT_MS);
+
+
+            // ------------------------------------------------
+            // Écouter les événements AVANT la connexion.
+            // ------------------------------------------------
+
             network.on("connection", onConnection);
             network.on("error", onError);
 
-            const ready = network.getPeerId() !== null ? Promise.resolve() : network.init();
+
+            // ------------------------------------------------
+            // Initialiser le réseau si nécessaire.
+            // ------------------------------------------------
+
+            const peerId = network.getPeerId();
+
+            let ready;
+
+            if (peerId !== null) {
+
+                // Le réseau est déjà initialisé.
+                ready = Promise.resolve();
+
+            } else {
+
+                // Initialiser le réseau.
+                ready = network.init();
+            }
+
+
+            // ------------------------------------------------
+            // Lorsque le réseau est prêt, contacter l'hôte.
+            // ------------------------------------------------
 
             ready
-                .then(() => { if (!settled) network.connectTo(id); })
-                .catch(err => fail(SESSION_ERRORS.NETWORK_ERROR, err?.message ?? String(err)));
+                .then(() => {
+
+                    if (finished) return;
+
+                    console.log("[SessionConnector] Connexion à l'hôte :", id);
+
+                    network.connectTo(id);
+                })
+                .catch(error => {
+
+                    finish(
+                        false,
+                        new SessionError(
+                            SESSION_ERRORS.NETWORK_ERROR,
+                            error?.message
+                        )
+                    );
+
+                });
+
         });
     }
 }
 
+
+// Export par défaut.
 export default SessionConnector;

@@ -6,7 +6,6 @@
  * le tokenHash à la liste de l'élection et au registre.
  */
 
-import { hashToken } from "../organizer/tokenHash.js";
 import { TokenHasher } from "../organizer/TokenHasher.js";
 /** Clé sessionStorage : saisie de la page « Rejoindre », lue par la page de vote. */
 export const PENDING_KEY = "p2pve.voter.pending";

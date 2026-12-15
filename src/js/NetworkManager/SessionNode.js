@@ -1,9 +1,9 @@
-import NetworkManager from "./network.js";
+import NetworkManager from "./NetworkManager.js";
 import { SessionConnector } from "./SessionConnector.js";
 import { MessageRouter, MESSAGE_TYPES } from "./router.js";
-import { PeerMesh } from "./mesh.js";
-import { PeerReconnector } from "./reconnect.js";
-import { LedgerSync } from "./sync.js";
+import { PeerMesh } from "./PeerMesh.js";
+import { PeerReconnector } from "./PeerReconnector.js";
+import { LedgerSync } from "./LedgerSync.js";
 import { BlockGossip } from "./BlockGossip.js";
 import { ElectionInfoSync } from "../election/ElectionInfoSync.js";
 import { Ledger } from "../ledger/Ledger.js";
@@ -120,7 +120,7 @@ export class SessionNode {
         this.#reconnector?.stop();
         this.#mesh?.stop();
         this.#router.detach();
-        this.#network.destroy();
+        //a revoir //this.#network.destroy();
         this.#electionSync = this.#gossip = this.#sync = this.#reconnector = this.#mesh = null;
     }
 }

@@ -13,7 +13,7 @@ export class TokenHasher {
 
     get salt() { return this.#salt; }
 
-    // Règle unique des deux côtés : trim seulement (décision 6)
+    // Règle unique des deux côtés : trim seulement
     static normalize(token) {
         return String(token ?? "").trim();
     }
@@ -30,7 +30,10 @@ export class TokenHasher {
             this.#salt
         );
     }
-}
 
-export { sha256Hex };
+   sha256Hex(token) {
+        return sha256Hex(TokenHasher.normalize(token));
+    }
+}   
+
 export default TokenHasher;

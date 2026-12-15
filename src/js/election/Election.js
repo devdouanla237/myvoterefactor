@@ -20,9 +20,9 @@
  *   election.checkSelection([1]);            election.getWeight(tokenHash);
  *   const fingerprint = await election.computeFingerprint();
  */
+import { generateSalt, hashToken, buildVoters, sha256Hex } from "../organizer/tokenHash.js";
 
-import { sha256Hex } from "../organizer/tokenHash.js";
-
+import TokenHasher from "../organizer/TokenHasher.js";
 export const ELECTION_TYPES = Object.freeze({
     SINGLE: "single",
     MULTIPLE: "multiple",
@@ -85,6 +85,10 @@ export class Election {
      * Vérifie un objet scrutin sans le créer.
      * @returns {string|null} null si correct, sinon le premier problème
      */
+
+ // 3. Création du gestionnaire de hachage.
+       
+
     static checkFormat(data) {
 
         if (!isObject(data)) {
@@ -256,6 +260,7 @@ export class Election {
             tokenHash: voter.tokenHash,
             weight: voter.weight
         })));
+       // this.Hash
 
         this.weights = new Map(this.voters.map(voter => [voter.tokenHash, voter.weight]));
 
@@ -426,25 +431,32 @@ export class Election {
      * (donc une clé publique) falsifié par un voisin.
      */
     computeFingerprint() {
+ const hasher = new TokenHasher();
+    const voters = this.voters
+        .map(voter => [voter.tokenHash, voter.weight])
+        .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
 
-        const voters = this.voters
-            .map(voter => [voter.tokenHash, voter.weight])
-            .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+    const data = JSON.stringify([
+        this.sessionId,
+        this.title,
+        this.description,
+        this.type,
+        this.choices.map(choice => [
+            choice.id,
+            choice.label,
+            choice.photo ?? null
+        ]),
+        this.endsAt,
+        this.maxChoices,
+        this.publicKey.n,
+        this.publicKey.e,
+        this.salt,
+        voters
+    ]);
+   // console.log("hjhgjhgj"+typeof hasher.sha256Hex )
 
-        return sha256Hex(JSON.stringify([
-            this.sessionId,
-            this.title,
-            this.description,
-            this.type,
-            this.choices.map(choice => [choice.id, choice.label, choice.photo ?? null]),
-            this.endsAt,
-            this.maxChoices,
-            this.publicKey.n,
-            this.publicKey.e,
-            this.salt,
-            voters
-        ]));
-    }
+    return hasher.sha256Hex(data);
+}
 
     /** Affichage lisible d'une empreinte : 16 premiers caractères, par groupes de 4 (3F9A-1C07-B2D4-88E1). */
     static formatFingerprint(fingerprint) {
