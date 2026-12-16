@@ -9,14 +9,13 @@
  *   3. Générer ou récupérer les clés cryptographiques.
  *   4. Construire ou récupérer le scrutin.
  *   5. Démarrer le réseau PeerJS.
- *   6. Synchroniser les informations du scrutin et le registre.
+ *   6. Restaurer le registre sauvegardé, puis synchroniser.
  *
  * SÉCURITÉ :
  *   - Les jetons en clair ne sont pas transmis sur le réseau.
  *   - Les électeurs sont identifiés par leurs empreintes SHA-256.
  *   - La clé privée reste sur l'appareil de l'organisateur.
  */
-
 import { BlockGossip } from "../NetworkManager/BlockGossip.js";
 import { router } from "../NetworkManager/router.js";
 
@@ -29,13 +28,17 @@ import { network, hostSession } from "../NetworkManager/host.js";
 import { startMesh } from "../NetworkManager/PeerMesh.js";
 import { startSync } from "../NetworkManager/LedgerSync.js";
 
-import { RegistryVault } from "../organizer/RegistryVault.js";
-import TokenHasher from "../organizer/TokenHasher.js";
+import { RegistryVault } from "./RegistryVault.js";
+import TokenHasher from "./TokenHasher.js";
 
 import { SessionStore } from "./SessionStore.js";
 
 import { Ledger } from "../ledger/Ledger.js";
 import { BlockValidator } from "../ledger/BlockValidator.js";
+
+// Sauvegarde locale du registre (survit à un rafraîchissement)
+import { LedgerRepository } from "../ledger/LedgerRepository.js";
+import { attachPersistence } from "../ledger/ledgerPersistence.js";
 
 
 /* =========================================================
@@ -295,6 +298,9 @@ class LaunchPage {
 
     // Gestionnaire des sessions.
     #store = new SessionStore();
+
+    // Sauvegarde locale (IndexedDB) du registre des blocs.
+    #repo = new LedgerRepository();
 
     // Brouillon du scrutin.
     #draft = null;
@@ -987,6 +993,23 @@ class LaunchPage {
                 isAuthorized: hash => this.#election.isAuthorized(hash)
             })
         });
+
+        /*
+         * PERSISTANCE : recharge les blocs sauvegardés (après un
+         * rafraîchissement) puis sauvegarde chaque nouveau bloc.
+         * Doit être fait AVANT startSync.
+         */
+        const { restored } = await attachPersistence(
+
+            this.#ledger,
+
+            id,
+
+            this.#repo
+        );
+
+        console.log("[Lancement] Blocs restaurés depuis le stockage local :", restored);
+
 
         // Démarrer la synchronisation du registre.
         this.#sync = startSync({

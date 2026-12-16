@@ -8,6 +8,10 @@ import { BlockGossip } from "./BlockGossip.js";
 import { ElectionInfoSync } from "../election/ElectionInfoSync.js";
 import { Ledger } from "../ledger/Ledger.js";
 
+// Sauvegarde locale du registre (survit à un rafraîchissement)
+import { LedgerRepository } from "../ledger/LedgerRepository.js";
+import { attachPersistence } from "../ledger/ledgerPersistence.js";
+
 export class SessionNode {
 
     #role;
@@ -16,6 +20,9 @@ export class SessionNode {
     #connector;
     #ledger;
     #election;
+    #repo;
+    #persist;
+    #detachPersistence = null;
     #mesh = null;
     #reconnector = null;
     #sync = null;
@@ -29,8 +36,14 @@ export class SessionNode {
      * @param {MessageRouter}  [options.router]
      * @param {Ledger}         [options.ledger]
      * @param {Election}       [options.election]  connu de l'hôte dès le départ
+     * @param {boolean}        [options.autoSync]  synchro automatique à "mesh-ready"
+     * @param {LedgerRepository} [options.repo]    sauvegarde locale (une par défaut)
+     * @param {boolean}        [options.persist]   false pour désactiver la sauvegarde locale
      */
-    constructor({ role, network, router, ledger, election = null,autoSync = true } = {}) {
+    constructor({
+        role, network, router, ledger, election = null, autoSync = true,
+        repo, persist = true
+    } = {}) {
 
         if (!["organizer", "voter"].includes(role)) {
             throw new Error('role : "organizer" ou "voter" attendu.');
@@ -42,13 +55,19 @@ export class SessionNode {
         this.#connector = new SessionConnector(this.#network);
         this.#ledger = ledger ?? new Ledger();
         this.#election = election;
-        this.autoSync=autoSync
+        this.#persist = persist;
+        this.#repo = repo ?? new LedgerRepository();
+        this.autoSync = autoSync;
+
+        // Nombre de blocs rechargés depuis le stockage local (renseigné par host / join)
+        this.restoredBlocks = 0;
     }
 
     get role() { return this.#role; }
     get network() { return this.#network; }
     get router() { return this.#router; }
     get ledger() { return this.#ledger; }
+    get repo() { return this.#repo; }
     get mesh() { return this.#mesh; }
     get sync() { return this.#sync; }
     get reconnector() { return this.#reconnector; }
@@ -57,6 +76,7 @@ export class SessionNode {
     // ---------------------------------------------------------- hôte
     async host(sessionId) {
         await this.#connector.host(sessionId);
+        await this.#restoreLedger(sessionId);
         this.#assemble({ isHost: true });
         return sessionId;
     }
@@ -66,8 +86,36 @@ export class SessionNode {
     // se déclenche donc toute seule quand le maillage est prêt.
     async join(sessionId) {
         const hostId = await this.#connector.join(sessionId);
+        await this.#restoreLedger(sessionId);
         this.#assemble({ isHost: false, hostId });
         return hostId;
+    }
+
+    // Recharge les blocs sauvegardés puis sauvegarde chaque nouveau bloc.
+    // Doit être fait AVANT de créer LedgerSync (donc avant #assemble) :
+    // la synchro demandera alors seulement les blocs manquants.
+    async #restoreLedger(sessionId) {
+
+        if (!this.#persist) {
+            return;
+        }
+
+        try {
+
+            const { restored, detach } = await attachPersistence(
+                this.#ledger,
+                sessionId,
+                this.#repo
+            );
+
+            this.restoredBlocks = restored;
+            this.#detachPersistence = detach;
+
+        } catch (error) {
+
+            // La sauvegarde est un plus : sa panne ne doit pas empêcher de voter
+            console.warn("[SessionNode] persistance indisponible :", error.message);
+        }
     }
 
     #assemble({ isHost, hostId }) {
@@ -114,6 +162,8 @@ export class SessionNode {
     }
 
     leave() {
+        this.#detachPersistence?.();
+        this.#detachPersistence = null;
         this.#electionSync?.stop();
         this.#gossip?.stop();
         this.#sync?.stop();
