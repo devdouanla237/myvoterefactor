@@ -14,7 +14,7 @@ export const normalizeToken = token => String(token ?? "").trim();
 export class EligibilityService {
  
     /**
-     * @param {{election: object, ledger: object, hasLocalReceipt?: function(string):boolean}} deps
+     * @param {{election: object, ledger: object, hasLocalReceipt?: function(string):(boolean|Promise<boolean>)}} deps
      */
     constructor({ election, ledger, hasLocalReceipt = () => false }) {
         this.election = election;
@@ -40,9 +40,11 @@ export class EligibilityService {
         const tokenHash = await this.hasher.hash(token);
  
         console.log("[Eligibility] tokenHash =", tokenHash.slice(0, 12) + "…", "| sel =", this.election.salt.slice(0, 8) + "…");
+        const hasReceipt = await this.hasLocalReceipt(tokenHash);
+
         console.log("[Eligibility] autorisé :", this.election.isAuthorized(tokenHash),
             "| dans le registre :", this.ledger.hasToken(tokenHash),
-            "| reçu local :", this.hasLocalReceipt(tokenHash),
+            "| reçu local :", hasReceipt,
             "| scrutin ouvert :", this.election.isOpen(), "| registre clos :", this.ledger.isClosed());
  
         if (!this.election.isAuthorized(tokenHash)) {
@@ -50,7 +52,7 @@ export class EligibilityService {
             return { ok: false, code: "INVALID_TOKEN", tokenHash };
         }
  
-        if (this.ledger.hasToken(tokenHash) || this.hasLocalReceipt(tokenHash)) {
+        if (this.ledger.hasToken(tokenHash) || hasReceipt) {
             console.warn("[Eligibility] refusé : DUPLICATE_TOKEN");
             return { ok: false, code: "DUPLICATE_TOKEN", tokenHash };
         }
@@ -68,4 +70,4 @@ export class EligibilityService {
     }
 }
  
-export default EligibilityService;
+export default EligibilityService;        

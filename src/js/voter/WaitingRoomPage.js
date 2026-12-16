@@ -98,7 +98,8 @@ if (!sessionId) {
     // Repli : le Session ID saisi sur la page « Rejoindre » (sessionStorage)
     try {
        // sessionId = (JSON.parse(sessionStorage.getItem("p2pve.pendingJoin"))?.sessionId || "").toUpperCase();
-       sessionId="288QTL7C"
+       sessionId="DIO7M7UV"; 
+       console.log("[WaitingRoom] Session ID lu depuis sessionStorage :", sessionId);
     } catch { /* ignoré */ }
 }
 

@@ -9,6 +9,7 @@
 import { EligibilityService, PENDING_KEY } from "./EligibilityService.js";
 import { VoteService } from "./VoteService.js";
 import { ReceiptScreen } from "./ReceiptScreen.js";
+import { LedgerRepository } from "../ledger/LedgerRepository.js";
 import { playAlertSound, lockElement } from "./DuplicateGuard.js";
 const $ = id => document.getElementById(id);
 
@@ -71,6 +72,7 @@ export class VotePage {
         this.sessionId = sessionId;
         this.election = node.election;
         this.ledger = node.ledger;
+        this.repo = node.repo ?? new LedgerRepository();
         this.token = readToken();
         this.receiptScreen = new ReceiptScreen();
         this.tokenHash = null;
@@ -100,7 +102,7 @@ export class VotePage {
         this.eligibility = new EligibilityService({
             election: this.election,
             ledger: this.ledger,
-            hasLocalReceipt: hash => VoteService.loadReceipt(this.election.sessionId, hash) !== null
+            hasLocalReceipt: async hash => (await this.repo.loadReceipt(this.election.sessionId, hash)) !== null
         });
 
         const router = this.node.router;
@@ -109,6 +111,7 @@ export class VotePage {
             election: this.election,
             ledger: this.ledger,
             eligibility: this.eligibility,
+            repo: this.repo,
             publish: block => router.broadcast(router.create("BALLOT_BLOCK", { block: block.toJSON() }))
         });
 
@@ -123,7 +126,12 @@ export class VotePage {
         // Déjà voté sur cet appareil : on réaffiche le reçu
         if (!check.ok && check.code === "DUPLICATE_TOKEN" && check.tokenHash) {
 
-            const saved = VoteService.loadReceipt(this.election.sessionId, check.tokenHash);
+            const saved = await VoteService.loadReceipt({
+                repo: this.repo,
+                ledger: this.ledger,
+                election: this.election,
+                tokenHash: check.tokenHash
+            });
 
             console.log("[VotePage] déjà voté, reçu local trouvé :", Boolean(saved));
 

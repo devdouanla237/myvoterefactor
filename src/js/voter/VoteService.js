@@ -6,7 +6,9 @@
  *   3. encryptBallot(clé publique, selection)        -> crypto/ballot.js existant
  *   4. bloc {index, prevHash} d'après le registre local ; reçu = receiptHash(contenu du bloc)
  *   5. ledger.appendBlock() (BlockValidator), puis publish(block) vers les pairs
- *   6. reçu mémorisé localement (jamais le choix, jamais le jeton)
+ *   6. reçu enregistré dans IndexedDB (LedgerRepository), jamais le choix ni le jeton.
+ *      Le receiptHash est aussi dans le bloc : il voyage avec BALLOT_BLOCK vers tous les nœuds,
+ *      donc le reçu peut être reconstruit depuis le registre si la base locale est vide.
  *
  * Erreurs (.code) : INVALID_TOKEN, DUPLICATE_TOKEN, ELECTION_CLOSED, BAD_SELECTION,
  *   BALLOT_TOO_LONG, BUSY, LEDGER_BUSY, ou un motif REJECT du Ledger.
@@ -18,8 +20,6 @@ import { encryptBallot } from "../crypto/ballot.js";
 
 const RETRYABLE = ["BAD_INDEX", "BAD_PREV_HASH"];
 const MAX_ATTEMPTS = 3;
-
-const receiptKey = (sessionId, tokenHash) => `p2pve.receipt.${sessionId}.${tokenHash.slice(0, 16)}`;
 
 const voteError = (code, message = code) => Object.assign(new Error(message), { code });
 
@@ -36,28 +36,48 @@ export class VoteService {
      * @param {object} deps.election
      * @param {object} deps.ledger
      * @param {EligibilityService} deps.eligibility
+     * @param {LedgerRepository} deps.repo            base IndexedDB (reçu)
      * @param {function(Block):void} [deps.publish]  diffuse le bloc (BALLOT_BLOCK)
      */
-    constructor({ election, ledger, eligibility, publish = () => {} }) {
+    constructor({ election, ledger, eligibility, repo, publish = () => {} }) {
         this.election = election;
         this.ledger = ledger;
         this.eligibility = eligibility;
+        this.repo = repo;
         this.publish = publish;
         this._busy = false;
     }
 
-    static loadReceipt(sessionId, tokenHash) {
-        try {
-            return JSON.parse(localStorage.getItem(receiptKey(sessionId, tokenHash)));
-        } catch {
+    /**
+     * Reçu d'un électeur : d'abord IndexedDB ; sinon reconstruit depuis son bloc du registre
+     * (le bloc a été distribué à tous les nœuds) puis réenregistré.
+     * @returns {Promise<object|null>}
+     */
+    static async loadReceipt({ repo, ledger, election, tokenHash }) {
+
+        const saved = await repo.loadReceipt(election.sessionId, tokenHash);
+
+        if (saved) {
+            return saved;
+        }
+
+        const block = ledger.getBlocks().find(item => item.tokenHash === tokenHash);
+
+        if (!block) {
             return null;
         }
-    }
 
-    static saveReceipt(sessionId, tokenHash, receipt) {
-        try {
-            localStorage.setItem(receiptKey(sessionId, tokenHash), JSON.stringify(receipt));
-        } catch { /* stockage indisponible : le reçu reste affiché à l'écran */ }
+        const receipt = {
+            receiptHash: block.receiptHash,
+            index: block.index,
+            timestamp: block.timestamp,
+            sessionId: election.sessionId,
+            title: election.title
+        };
+
+        await repo.saveReceipt(election.sessionId, tokenHash, receipt);
+
+        return receipt;
     }
 
     /**
@@ -122,8 +142,12 @@ export class VoteService {
                 title: this.election.title
             };
 
-            console.log("[VoteService] 6/6 reçu mémorisé localement");
-            VoteService.saveReceipt(this.election.sessionId, check.tokenHash, receipt);
+            console.log("[VoteService] 6/6 reçu enregistré dans IndexedDB");
+            const saved = await this.repo.saveReceipt(this.election.sessionId, check.tokenHash, receipt);
+
+            if (!saved) {
+                console.warn("[VoteService] reçu non enregistré : il reste affiché à l'écran");
+            }
 
             return { ...receipt, block };
 

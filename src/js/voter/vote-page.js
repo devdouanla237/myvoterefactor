@@ -14,6 +14,7 @@
 import { PENDING_KEY, EligibilityService } from "./EligibilityService.js";
 import { VoteService } from "./VoteService.js";
 import { VotePage } from "./VotePage.js";
+import { LedgerRepository } from "../ledger/LedgerRepository.js";
 
 function readPending() {
     try {
@@ -59,13 +60,15 @@ async function main() {
 
         const { election, ledger, publish } = await connect(pending.sessionId);
 
+        const repo = new LedgerRepository();
+
         const eligibility = new EligibilityService({
             election,
             ledger,
-            hasLocalReceipt: hash => VoteService.loadReceipt(election.sessionId, hash) !== null
+            hasLocalReceipt: async hash => (await repo.loadReceipt(election.sessionId, hash)) !== null
         });
 
-        const voteService = new VoteService({ election, ledger, eligibility, publish });
+        const voteService = new VoteService({ election, ledger, eligibility, repo, publish });
 
         await new VotePage({ election, ledger, eligibility, voteService, token: pending.token }).init();
 

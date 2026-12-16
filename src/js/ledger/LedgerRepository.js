@@ -4,7 +4,7 @@
  *
  * Trois choses sont stockées, par session :
  *   - les blocs du registre            (store "blocks", clé [sessionId, index])
- *   - le reçu de l'électeur            (store "meta", clé "<sessionId>:receipt")
+ *   - le reçu de l'électeur            (store "receipts", clé [sessionId, tokenHash])
  *   - la clé privée révélée / résultat (store "meta", clés "<sessionId>:privateKey" et ":result")
  *
  * Si IndexedDB est indisponible (navigation privée stricte...), un repli sur
@@ -18,9 +18,10 @@
  */
 
 const DB_NAME = "p2pve-ledger";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORE_BLOCKS = "blocks";
 const STORE_META = "meta";
+const STORE_RECEIPTS = "receipts";
 const LS_PREFIX = "p2pve.ledger.";
 
 
@@ -80,6 +81,11 @@ export class LedgerRepository {
 
                 if (!db.objectStoreNames.contains(STORE_META)) {
                     db.createObjectStore(STORE_META, { keyPath: "key" });
+                }
+
+                // Reçus de vote (ajouté en version 2) : un reçu par jeton et par session
+                if (!db.objectStoreNames.contains(STORE_RECEIPTS)) {
+                    db.createObjectStore(STORE_RECEIPTS, { keyPath: ["sessionId", "tokenHash"] });
                 }
             };
 
@@ -240,8 +246,87 @@ export class LedgerRepository {
         }
     }
 
-    saveReceipt(sessionId, receipt) { return this._putMeta(sessionId, "receipt", receipt); }
-    loadReceipt(sessionId) { return this._getMeta(sessionId, "receipt"); }
+    /**
+     * Enregistre le reçu de l'électeur (jamais son choix, jamais son jeton en clair).
+     * @param {string} sessionId
+     * @param {string} tokenHash  empreinte du jeton : un reçu par électeur
+     * @param {object} receipt    { receiptHash, index, timestamp, sessionId, title }
+     * @returns {Promise<boolean>}
+     */
+    async saveReceipt(sessionId, tokenHash, receipt) {
+
+        try {
+
+            const db = await this._open();
+
+            const tx = db.transaction(STORE_RECEIPTS, "readwrite");
+
+            tx.objectStore(STORE_RECEIPTS).put({ ...receipt, sessionId, tokenHash });
+
+            await transactionDone(tx);
+
+            return true;
+
+        } catch (error) {
+
+            console.warn("[LedgerRepository] reçu : repli localStorage :", error.message);
+
+            return this._lsWrite(`${sessionId}.receipt.${tokenHash.slice(0, 16)}`, receipt);
+        }
+    }
+
+    /**
+     * Relit le reçu d'un électeur.
+     * @returns {Promise<object|null>}
+     */
+    async loadReceipt(sessionId, tokenHash) {
+
+        try {
+
+            const db = await this._open();
+
+            const tx = db.transaction(STORE_RECEIPTS, "readonly");
+
+            const row = await requestToPromise(tx.objectStore(STORE_RECEIPTS).get([sessionId, tokenHash]));
+
+            if (row) {
+                const { tokenHash: _ignored, ...receipt } = row;
+                return receipt;
+            }
+
+        } catch {
+
+            const fallback = this._lsRead(`${sessionId}.receipt.${tokenHash.slice(0, 16)}`, null);
+
+            if (fallback) {
+                return fallback;
+            }
+        }
+
+        return this._legacyReceipt(sessionId, tokenHash);
+    }
+
+    // Anciens reçus (versions précédentes : localStorage) : relus et migrés vers IndexedDB
+    _legacyReceipt(sessionId, tokenHash) {
+
+        try {
+
+            const key = `p2pve.receipt.${sessionId}.${tokenHash.slice(0, 16)}`;
+
+            const receipt = JSON.parse(localStorage.getItem(key));
+
+            if (receipt) {
+                this.saveReceipt(sessionId, tokenHash, receipt)
+                    .then(ok => { if (ok) localStorage.removeItem(key); });
+            }
+
+            return receipt ?? null;
+
+        } catch {
+
+            return null;
+        }
+    }
 
     savePrivateKey(sessionId, jwk) { return this._putMeta(sessionId, "privateKey", jwk); }
     loadPrivateKey(sessionId) { return this._getMeta(sessionId, "privateKey"); }
@@ -260,13 +345,17 @@ export class LedgerRepository {
 
             const db = await this._open();
 
-            const tx = db.transaction([STORE_BLOCKS, STORE_META], "readwrite");
+            const tx = db.transaction([STORE_BLOCKS, STORE_META, STORE_RECEIPTS], "readwrite");
 
             tx.objectStore(STORE_BLOCKS).delete(
                 IDBKeyRange.bound([sessionId, 0], [sessionId, Number.MAX_SAFE_INTEGER])
             );
 
-            ["receipt", "privateKey", "result"].forEach(name =>
+            tx.objectStore(STORE_RECEIPTS).delete(
+                IDBKeyRange.bound([sessionId, ""], [sessionId, "\uffff"])
+            );
+
+            ["privateKey", "result"].forEach(name =>
                 tx.objectStore(STORE_META).delete(`${sessionId}:${name}`));
 
             await transactionDone(tx);
