@@ -306,6 +306,35 @@ export class LedgerRepository {
         return this._legacyReceipt(sessionId, tokenHash);
     }
 
+    /** Tous les reçus connus de cette session (ceux de tous les votants), triés par index de bloc. */
+    async listReceipts(sessionId) {
+
+        try {
+
+            const db = await this._open();
+
+            const tx = db.transaction(STORE_RECEIPTS, "readonly");
+
+            const rows = await requestToPromise(tx.objectStore(STORE_RECEIPTS).getAll(
+                IDBKeyRange.bound([sessionId, ""], [sessionId, "\uffff"])
+            ));
+
+            return rows.sort((a, b) => a.index - b.index).map(({ tokenHash: _ignored, ...receipt }) => receipt);
+
+        } catch {
+
+            return [];
+        }
+    }
+
+    /** Un reçu saisi par un électeur figure-t-il dans la session ? (vérification publique) */
+    async findReceipt(sessionId, receiptHash) {
+
+        const wanted = String(receiptHash ?? "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+
+        return (await this.listReceipts(sessionId)).find(item => item.receiptHash === wanted) ?? null;
+    }
+
     // Anciens reçus (versions précédentes : localStorage) : relus et migrés vers IndexedDB
     _legacyReceipt(sessionId, tokenHash) {
 

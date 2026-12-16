@@ -19,9 +19,29 @@
  *      chaîne, doublons, format) ;
  *   2. chaque nouveau bloc accepté (le tien comme ceux reçus des pairs) est
  *      enregistré automatiquement ;
- *   3. sync.js demande ensuite seulement les blocs manquants, car
+ *   3. le reçu de chaque bloc (le tien, ceux reçus des pairs, ceux synchronisés ou restaurés)
+ *      est enregistré dans le store "receipts" : tous les nœuds ont donc tous les reçus ;
+ *   4. sync.js demande ensuite seulement les blocs manquants, car
  *      fromIndex = ledger.getLength().
  */
+
+// Reçu déduit d'un bloc. Sans écraser un reçu déjà présent (celui du votant porte le titre du scrutin).
+async function mirrorReceipt(repo, sessionId, block) {
+
+    const existing = await repo.loadReceipt(sessionId, block.tokenHash);
+
+    if (existing) {
+        return;
+    }
+
+    await repo.saveReceipt(sessionId, block.tokenHash, {
+        receiptHash: block.receiptHash,
+        index: block.index,
+        timestamp: block.timestamp,
+        sessionId
+    });
+}
+
 
 export async function attachPersistence(ledger, sessionId, repo) {
 
@@ -46,11 +66,17 @@ export async function attachPersistence(ledger, sessionId, repo) {
         restored = 0;
     }
 
-    // 2. Sauvegarde de chaque bloc ajouté ensuite
+    // Reçus des blocs restaurés (sauvegardes faites avant l'existence du store "receipts")
+    for (const block of ledger.getBlocks()) {
+        await mirrorReceipt(repo, sessionId, block).catch(() => {});
+    }
+
+    // 2. Sauvegarde de chaque bloc ajouté ensuite, et de son reçu
     const detach = ledger.onBlockAdded(block => {
 
-        repo.appendBlock(sessionId, block).catch(error =>
-            console.warn("[persistence] bloc non sauvegardé :", error.message));
+        repo.appendBlock(sessionId, block)
+            .then(() => mirrorReceipt(repo, sessionId, block))
+            .catch(error => console.warn("[persistence] bloc ou reçu non sauvegardé :", error.message));
     });
 
     return { restored, detach };
