@@ -7,8 +7,8 @@
  *   4. bloc {index, prevHash} d'après le registre local ; reçu = receiptHash(contenu du bloc)
  *   5. ledger.appendBlock() (BlockValidator), puis publish(block) vers les pairs
  *   6. reçu enregistré dans IndexedDB (LedgerRepository), jamais le choix ni le jeton.
- *      Le receiptHash est aussi dans le bloc : il voyage avec BALLOT_BLOCK vers tous les nœuds,
- *      donc le reçu peut être reconstruit depuis le registre si la base locale est vide.
+ *      Le receiptHash est aussi dans le bloc (copié chez tous les nœuds, owned:false), mais seul
+ *      le navigateur qui a voté détient le reçu « owned:true » et peut le réafficher.
  *
  * Erreurs (.code) : INVALID_TOKEN, DUPLICATE_TOKEN, ELECTION_CLOSED, BAD_SELECTION,
  *   BALLOT_TOO_LONG, BUSY, LEDGER_BUSY, ou un motif REJECT du Ledger.
@@ -49,35 +49,16 @@ export class VoteService {
     }
 
     /**
-     * Reçu d'un électeur : d'abord IndexedDB ; sinon reconstruit depuis son bloc du registre
-     * (le bloc a été distribué à tous les nœuds) puis réenregistré.
+     * Reçu de L'ÉLECTEUR DE CE NAVIGATEUR : renvoyé seulement si ce navigateur a voté
+     * (owned:true). Le reçu d'un autre votant, copié depuis le registre, n'est jamais renvoyé :
+     * un autre navigateur qui présente le même jeton doit être bloqué, pas servi.
      * @returns {Promise<object|null>}
      */
-    static async loadReceipt({ repo, ledger, election, tokenHash }) {
+    static async loadReceipt({ repo, election, tokenHash }) {
 
         const saved = await repo.loadReceipt(election.sessionId, tokenHash);
 
-        if (saved) {
-            return saved;
-        }
-
-        const block = ledger.getBlocks().find(item => item.tokenHash === tokenHash);
-
-        if (!block) {
-            return null;
-        }
-
-        const receipt = {
-            receiptHash: block.receiptHash,
-            index: block.index,
-            timestamp: block.timestamp,
-            sessionId: election.sessionId,
-            title: election.title
-        };
-
-        await repo.saveReceipt(election.sessionId, tokenHash, receipt);
-
-        return receipt;
+        return saved?.owned === true ? saved : null;
     }
 
     /**
@@ -143,7 +124,7 @@ export class VoteService {
             };
 
             console.log("[VoteService] 6/6 reçu enregistré dans IndexedDB");
-            const saved = await this.repo.saveReceipt(this.election.sessionId, check.tokenHash, receipt);
+            const saved = await this.repo.saveReceipt(this.election.sessionId, check.tokenHash, { ...receipt, owned: true });
 
             if (!saved) {
                 console.warn("[VoteService] reçu non enregistré : il reste affiché à l'écran");

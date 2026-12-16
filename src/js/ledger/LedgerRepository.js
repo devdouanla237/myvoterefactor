@@ -250,7 +250,8 @@ export class LedgerRepository {
      * Enregistre le reçu de l'électeur (jamais son choix, jamais son jeton en clair).
      * @param {string} sessionId
      * @param {string} tokenHash  empreinte du jeton : un reçu par électeur
-     * @param {object} receipt    { receiptHash, index, timestamp, sessionId, title }
+     * @param {object} receipt    { receiptHash, index, timestamp, sessionId, title, owned }
+     *                            owned = true : reçu du votant de CE navigateur (seul celui-là s'affiche)
      * @returns {Promise<boolean>}
      */
     async saveReceipt(sessionId, tokenHash, receipt) {
@@ -272,6 +273,36 @@ export class LedgerRepository {
             console.warn("[LedgerRepository] reçu : repli localStorage :", error.message);
 
             return this._lsWrite(`${sessionId}.receipt.${tokenHash.slice(0, 16)}`, receipt);
+        }
+    }
+
+    /**
+     * Enregistre un reçu SEULEMENT s'il n'existe pas encore (lecture + écriture dans une seule
+     * transaction : un reçu « owned » déjà écrit par le votant n'est jamais écrasé).
+     */
+    async saveReceiptIfAbsent(sessionId, tokenHash, receipt) {
+
+        try {
+
+            const db = await this._open();
+
+            const tx = db.transaction(STORE_RECEIPTS, "readwrite");
+
+            const store = tx.objectStore(STORE_RECEIPTS);
+
+            const existing = await requestToPromise(store.get([sessionId, tokenHash]));
+
+            if (!existing) {
+                store.put({ ...receipt, sessionId, tokenHash });
+            }
+
+            await transactionDone(tx);
+
+            return true;
+
+        } catch {
+
+            return false;
         }
     }
 
@@ -345,11 +376,11 @@ export class LedgerRepository {
             const receipt = JSON.parse(localStorage.getItem(key));
 
             if (receipt) {
-                this.saveReceipt(sessionId, tokenHash, receipt)
+                this.saveReceipt(sessionId, tokenHash, { ...receipt, owned: true })
                     .then(ok => { if (ok) localStorage.removeItem(key); });
             }
 
-            return receipt ?? null;
+            return receipt ? { ...receipt, owned: true } : null;
 
         } catch {
 

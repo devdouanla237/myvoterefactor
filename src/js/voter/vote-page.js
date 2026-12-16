@@ -65,7 +65,7 @@ async function main() {
         const eligibility = new EligibilityService({
             election,
             ledger,
-            hasLocalReceipt: async hash => (await repo.loadReceipt(election.sessionId, hash)) !== null
+            hasLocalReceipt: async hash => (await repo.loadReceipt(election.sessionId, hash))?.owned === true
         });
 
         const voteService = new VoteService({ election, ledger, eligibility, repo, publish });

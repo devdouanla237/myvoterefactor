@@ -102,7 +102,7 @@ export class VotePage {
         this.eligibility = new EligibilityService({
             election: this.election,
             ledger: this.ledger,
-            hasLocalReceipt: async hash => (await this.repo.loadReceipt(this.election.sessionId, hash)) !== null
+            hasLocalReceipt: async hash => (await this.repo.loadReceipt(this.election.sessionId, hash))?.owned === true
         });
 
         const router = this.node.router;
@@ -128,7 +128,6 @@ export class VotePage {
 
             const saved = await VoteService.loadReceipt({
                 repo: this.repo,
-                ledger: this.ledger,
                 election: this.election,
                 tokenHash: check.tokenHash
             });

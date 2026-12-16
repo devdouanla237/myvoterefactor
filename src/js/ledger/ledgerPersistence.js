@@ -25,20 +25,16 @@
  *      fromIndex = ledger.getLength().
  */
 
-// Reçu déduit d'un bloc. Sans écraser un reçu déjà présent (celui du votant porte le titre du scrutin).
-async function mirrorReceipt(repo, sessionId, block) {
+// Reçu déduit d'un bloc (owned:false) : copie du registre, jamais affichée comme « mon reçu ».
+// Seul le navigateur qui a voté écrit owned:true (VoteService) ; saveReceiptIfAbsent ne l'écrase pas.
+function mirrorReceipt(repo, sessionId, block) {
 
-    const existing = await repo.loadReceipt(sessionId, block.tokenHash);
-
-    if (existing) {
-        return;
-    }
-
-    await repo.saveReceipt(sessionId, block.tokenHash, {
+    return repo.saveReceiptIfAbsent(sessionId, block.tokenHash, {
         receiptHash: block.receiptHash,
         index: block.index,
         timestamp: block.timestamp,
-        sessionId
+        sessionId,
+        owned: false
     });
 }
 
