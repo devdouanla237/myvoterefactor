@@ -1,7 +1,4 @@
 import { SessionNode } from "../NetworkManager/SessionNode.js";
-import { TokenHasher } from "../organizer/TokenHasher.js";
-import { JoinPage } from "./JoinPage.js";
-import { PENDING_KEY } from "./EligibilityService.js";
 const makeError = code => Object.assign(new Error(code), { code });
 
 export class SessionNodeAdapter {
@@ -62,7 +59,7 @@ export class SessionNodeAdapter {
         });
     }
 
-    // Scrutin -> registre -> vérification locale du jeton (le jeton ne circule jamais)
+    // Scrutin -> registre (le jeton n'est vérifié qu'à la page de vote)
     async syncLedger({ signal, onProgress }) {
     const node = this.#node;
 
@@ -85,22 +82,13 @@ export class SessionNodeAdapter {
     }
     if (signal.aborted) throw makeError("ABORTED");
 
-    console.log("[Adapter] 3/3 vérification du jeton");
-    await this.#checkToken(election);
+    // Le jeton n'est PAS contrôlé ici : la salle d'attente ne bloque jamais.
+    // Jeton inconnu ou déjà utilisé : c'est VotePage qui verrouille le bulletin.
 
     const blocks = node.ledger.getLength();
     onProgress?.({ received: blocks, total: blocks });
     return { blocks };
 }
-
-    async #checkToken(election) {
-        let pending = null;
-try { pending = JSON.parse(sessionStorage.getItem(PENDING_KEY) || "null"); } catch { /* ignoré */ }        if (!pending?.token) return;
-
-        const tokenHash = await new TokenHasher(election.salt).hash(pending.token);
-        if (!election.isAuthorized(tokenHash)) throw makeError("INVALID_TOKEN");
-        if (this.#node.ledger.hasToken(tokenHash)) throw makeError("DUPLICATE_TOKEN");
-    }
 
     onNetworkStatus(callback) { this.#statusCb = callback; }
 

@@ -89,9 +89,33 @@ export class LedgerRepository {
                 }
             };
 
-            request.onsuccess = () => resolve(request.result);
+            let blockedTimer = null;
+
+            request.onsuccess = () => {
+
+                clearTimeout(blockedTimer);
+
+                const db = request.result;
+
+                // Un autre onglet a besoin de mettre la base à jour : on libère la nôtre
+                db.onversionchange = () => {
+                    db.close();
+                    this._dbPromise = null;
+                };
+
+                resolve(db);
+            };
+
             request.onerror = () => reject(request.error);
-            request.onblocked = () => reject(new Error("Ouverture d'IndexedDB bloquée."));
+
+            // Un autre onglet garde l'ancienne version ouverte : on lui laisse 4 s pour se fermer
+            request.onblocked = () => {
+                console.warn("[LedgerRepository] mise à jour d'IndexedDB en attente : un autre onglet de l'application est encore ouvert.");
+                blockedTimer = setTimeout(
+                    () => reject(new Error("Ouverture d'IndexedDB bloquée : fermez les autres onglets de l'application.")),
+                    4000
+                );
+            };
         });
 
         // Si l'ouverture échoue, on pourra réessayer plus tard

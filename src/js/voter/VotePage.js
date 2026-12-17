@@ -132,7 +132,12 @@ export class VotePage {
                 tokenHash: check.tokenHash
             });
 
-            console.log("[VotePage] déjà voté, reçu local trouvé :", Boolean(saved));
+            const row = await this.repo.loadReceipt(this.election.sessionId, check.tokenHash);
+
+            console.log("[VotePage] déjà voté | reçu stocké ici :", row
+                ? { owned: row.owned, index: row.index }
+                : "aucun (ce navigateur n'a pas voté)",
+                "| propriétaire :", Boolean(saved));
 
             if (saved) {
                 return this._showReceipt(saved);

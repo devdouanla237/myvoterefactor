@@ -88,8 +88,7 @@ export class JoinPage {
         $("spinner").hidden = false;
         $("submit").disabled = true;
 
-        location.assign(`${NEXT_PAGE}?s=${encodeURIComponent(sessionId)}`);
-    }
+location.assign(`${NEXT_PAGE}?session=${encodeURIComponent(sessionId)}`);    }
 
     _banner(message, retry = false) {
 

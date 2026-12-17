@@ -1,5 +1,5 @@
 import { SessionNodeAdapter } from "./SessionNodeAdapter.js";
-
+import { PENDING_KEY } from "./EligibilityService.js";
 const ERRORS = {
     INVALID_SESSION_ID: "Le Session ID est invalide.",
     SESSION_NOT_FOUND: "Session introuvable : vérifiez l’ID ou demandez à l’organisateur s’il a démarré.",
@@ -97,8 +97,8 @@ let sessionId = (new URLSearchParams(location.search).get("session") || "").trim
 if (!sessionId) {
     // Repli : le Session ID saisi sur la page « Rejoindre » (sessionStorage)
     try {
-       // sessionId = (JSON.parse(sessionStorage.getItem("p2pve.pendingJoin"))?.sessionId || "").toUpperCase();
-       sessionId="DIO7M7UV"; 
+       sessionId = (JSON.parse(sessionStorage.getItem("p2pve.pendingJoin"))?.sessionId || "").toUpperCase();
+      // sessionId="ATE09S9R"; 
        console.log("[WaitingRoom] Session ID lu depuis sessionStorage :", sessionId);
     } catch { /* ignoré */ }
 }

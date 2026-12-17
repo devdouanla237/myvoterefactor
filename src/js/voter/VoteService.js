@@ -106,15 +106,8 @@ export class VoteService {
             console.log("[VoteService] bloc ajouté : index", block.index, "| reçu", block.receiptHash,
                 "| registre =", this.ledger.getLength(), "bloc(s)");
 
-            // Le bloc est dans le registre local : le vote est acquis même si la diffusion échoue
-            console.log("[VoteService] 5/6 diffusion BALLOT_BLOCK…");
-            try {
-                const sent = this.publish(block);
-                console.log("[VoteService] diffusion terminée | pairs atteints :", sent ?? "(non renseigné)");
-            } catch (error) {
-                console.error("[VoteService] diffusion du bloc impossible :", error);
-            }
-
+            // Reçu enregistré tout de suite (avant la diffusion) : si la page est fermée ou rechargée
+            // pendant l'envoi, ce navigateur reste reconnu comme propriétaire du vote.
             const receipt = {
                 receiptHash: block.receiptHash,
                 index: block.index,
@@ -123,11 +116,21 @@ export class VoteService {
                 title: this.election.title
             };
 
-            console.log("[VoteService] 6/6 reçu enregistré dans IndexedDB");
             const saved = await this.repo.saveReceipt(this.election.sessionId, check.tokenHash, { ...receipt, owned: true });
+
+            console.log("[VoteService] reçu propriétaire enregistré dans IndexedDB :", saved);
 
             if (!saved) {
                 console.warn("[VoteService] reçu non enregistré : il reste affiché à l'écran");
+            }
+
+            // Le bloc est dans le registre local : le vote est acquis même si la diffusion échoue
+            console.log("[VoteService] 5/6 diffusion BALLOT_BLOCK…");
+            try {
+                const sent = this.publish(block);
+                console.log("[VoteService] diffusion terminée | pairs atteints :", sent ?? "(non renseigné)");
+            } catch (error) {
+                console.error("[VoteService] diffusion du bloc impossible :", error);
             }
 
             return { ...receipt, block };
