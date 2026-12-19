@@ -1,24 +1,30 @@
 /* =========================================
    P2P-VOTEENGINE — TABLEAU DE BORD
-   Design harmonisé avec la page PV
+   Design harmonisé avec les composants communs
+   Hérite de base.css et variables.css
    ========================================= */
 
 @import url("../base.css");
 
+/* =========================================
+   VARIABLES ET RESET
+========================================= */
+
 :root {
     --sidebar-width: 255px;
-    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    font-family: var(--font);
     font-synthesis: none;
 }
 
-* {
-    margin: 0;
-    padding: 0;
+*,
+*::before,
+*::after {
     box-sizing: border-box;
 }
 
 body {
-    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    margin: 0;
+    font-family: var(--font);
     background: var(--bg);
     color: var(--text);
     font-size: 14px;
@@ -34,8 +40,8 @@ button {
 }
 
 /* =========================================
-   STRUCTURE GENERALE
-   ========================================= */
+   STRUCTURE GÉNÉRALE
+========================================= */
 
 .app-layout {
     min-height: 100vh;
@@ -43,7 +49,7 @@ button {
 
 /* =========================================
    SIDEBAR
-   ========================================= */
+========================================= */
 
 .sidebar {
     width: var(--sidebar-width);
@@ -72,11 +78,11 @@ button {
     height: 43px;
     display: grid;
     place-items: center;
-    color: white;
+    color: var(--on-primary);
     font-size: 23px;
     font-weight: 800;
     border-radius: 13px;
-    background: linear-gradient(135deg, #356af0, #173fa8);
+    background: var(--primary);
     flex-shrink: 0;
 }
 
@@ -109,11 +115,11 @@ button {
     align-items: center;
     gap: 13px;
     padding: 13px 14px;
-    border-radius: 10px;
+    border-radius: var(--radius-s);
     color: var(--muted);
     font-weight: 600;
     text-decoration: none;
-    transition: 0.25s ease;
+    transition: background .25s ease, color .25s ease;
 }
 
 .nav-link:hover,
@@ -132,7 +138,7 @@ button {
 
 .security-card {
     padding: 17px;
-    border-radius: 13px;
+    border-radius: var(--radius-l);
     background: var(--surface-2);
     border: 1px solid var(--border);
 }
@@ -163,8 +169,8 @@ button {
 }
 
 /* =========================================
-   BARRE SUPERIEURE
-   ========================================= */
+   BARRE SUPÉRIEURE
+========================================= */
 
 .topbar {
     height: 100px;
@@ -176,8 +182,6 @@ button {
     background: var(--surface);
     border-bottom: 1px solid var(--border);
 }
-
-/* Le logo est déjà présent dans la sidebar */
 
 .topbar > .brand {
     display: none;
@@ -221,7 +225,7 @@ button {
     height: 40px;
     display: grid;
     place-items: center;
-    border-radius: 10px;
+    border-radius: var(--radius-s);
     border: 1px solid var(--border);
     background: var(--surface-2);
     color: var(--text);
@@ -229,7 +233,7 @@ button {
 
 /* =========================================
    CONTENU PRINCIPAL
-   ========================================= */
+========================================= */
 
 .dashboard {
     max-width: 1650px;
@@ -288,14 +292,14 @@ button {
 
 /* =========================================
    PANNEAU DU SCRUTIN
-   ========================================= */
+========================================= */
 
 .election-panel,
 .panel,
 .metric-card {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius-m, 14px);
+    border-radius: var(--radius-m);
     box-shadow: var(--shadow-card);
 }
 
@@ -343,21 +347,21 @@ button {
 
 .button {
     border: none;
-    border-radius: 9px;
+    border-radius: var(--radius-btn);
     padding: 12px 17px;
     font-size: 12px;
     font-weight: 700;
-    transition: 0.25s ease;
+    transition: .25s ease;
 }
 
 .button:disabled {
-    opacity: 0.5;
+    opacity: .5;
     cursor: not-allowed;
 }
 
 .button.primary {
     background: var(--primary);
-    color: white;
+    color: var(--on-primary);
 }
 
 .button.primary:hover:not(:disabled) {
@@ -371,8 +375,8 @@ button {
 }
 
 /* =========================================
-   PROGRESSION DU DEMARRAGE
-   ========================================= */
+   PROGRESSION DU DÉMARRAGE
+========================================= */
 
 .session-controls {
     width: min(100%, 390px);
@@ -389,8 +393,6 @@ button {
     flex: 1;
 }
 
-/* Conteneur des étapes */
-
 .tasks {
     width: 100%;
     list-style: none;
@@ -399,28 +401,23 @@ button {
     gap: 10px;
     padding: 15px;
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: var(--radius-l);
     background: var(--surface-2);
-    animation: tasksAppear 0.3s ease;
+    animation: tasksAppear .3s ease;
 }
-
-/* Respecte l'attribut HTML hidden */
 
 .tasks[hidden] {
     display: none !important;
 }
-
-/* Une étape */
 
 .task {
     display: flex;
     align-items: center;
     gap: 12px;
     padding: 10px;
-    border-radius: 9px;
+    border-radius: var(--radius-s);
     border: 1px solid transparent;
-    transition: background 0.25s ease,
-                border-color 0.25s ease;
+    transition: background .25s ease, border-color .25s ease;
 }
 
 .task__icon {
@@ -460,18 +457,14 @@ button {
     line-height: 1.5;
 }
 
-/* ETAPE EN ATTENTE */
-
 .task[data-status="pending"] {
-    opacity: 0.65;
+    opacity: .65;
 }
 
 .task[data-status="pending"] .task__icon {
     background: var(--surface);
     color: var(--muted);
 }
-
-/* ETAPE EN COURS */
 
 .task[data-status="active"] {
     background: var(--primary-soft);
@@ -480,7 +473,7 @@ button {
 }
 
 .task[data-status="active"] .task__icon {
-    color: white;
+    color: var(--on-primary);
     background: var(--primary);
     border-color: var(--primary);
 }
@@ -494,17 +487,14 @@ button {
     width: 14px;
     height: 14px;
     display: block;
-    border: 2px solid rgba(255, 255, 255, 0.4);
-    border-top-color: white;
+    border: 2px solid color-mix(in srgb, var(--on-primary) 40%, transparent);
+    border-top-color: var(--on-primary);
     border-radius: 50%;
-    animation: taskSpin 0.8s linear infinite;
+    animation: taskSpin .8s linear infinite;
 }
-
-/* ETAPE TERMINEE */
 
 .task[data-status="done"] {
     background: var(--success-soft);
-    border-color: transparent;
     opacity: 1;
 }
 
@@ -526,8 +516,6 @@ button {
 .task[data-status="done"] .task__detail {
     color: var(--success);
 }
-
-/* ETAPE EN ERREUR */
 
 .task[data-status="error"] {
     background: var(--error-soft);
@@ -554,7 +542,9 @@ button {
     color: var(--error);
 }
 
-/* ANIMATIONS */
+/* =========================================
+   ANIMATIONS
+========================================= */
 
 @keyframes taskSpin {
     to {
@@ -576,14 +566,14 @@ button {
 
 /* =========================================
    NOTIFICATIONS
-   ========================================= */
+========================================= */
 
 .notice {
     border: 1px solid var(--border);
     background: var(--primary-soft);
     color: var(--primary);
     padding: 13px 16px;
-    border-radius: 10px;
+    border-radius: var(--radius-s);
     font-size: 12px;
     line-height: 1.6;
     margin-bottom: 18px;
@@ -592,16 +582,18 @@ button {
 .notice[data-kind="error"] {
     background: var(--error-soft);
     color: var(--error);
+    border-color: var(--error);
 }
 
 .notice[data-kind="success"] {
     background: var(--success-soft);
     color: var(--success);
+    border-color: var(--success);
 }
 
 /* =========================================
    CARTES STATISTIQUES
-   ========================================= */
+========================================= */
 
 .metrics {
     display: grid;
@@ -618,7 +610,7 @@ button {
 .metric-icon {
     width: 35px;
     height: 35px;
-    border-radius: 10px;
+    border-radius: var(--radius-s);
     display: grid;
     place-items: center;
     font-size: 18px;
@@ -683,7 +675,7 @@ button {
     height: 100%;
     background: var(--success);
     border-radius: 10px;
-    transition: width 0.25s;
+    transition: width .25s;
 }
 
 .countdown {
@@ -691,12 +683,12 @@ button {
 }
 
 /* =========================================
-   SECTIONS INFERIEURES
-   ========================================= */
+   SECTIONS INFÉRIEURES
+========================================= */
 
 .lower-grid {
     display: grid;
-    grid-template-columns: 1.1fr 0.9fr;
+    grid-template-columns: 1.1fr .9fr;
     gap: 18px;
 }
 
@@ -729,7 +721,7 @@ button {
 
 /* =========================================
    LISTE DES PARTICIPANTS
-   ========================================= */
+========================================= */
 
 .peer-list {
     padding: 0;
@@ -768,8 +760,8 @@ button {
 }
 
 /* =========================================
-   ETAT DU SCRUTIN
-   ========================================= */
+   ÉTAT DU SCRUTIN
+========================================= */
 
 .status-row {
     display: flex;
@@ -821,7 +813,7 @@ button {
 
 /* =========================================
    PIED DE PAGE
-   ========================================= */
+========================================= */
 
 .dashboard footer {
     display: flex;
@@ -838,10 +830,9 @@ button {
 
 /* =========================================
    RESPONSIVE : TABLETTE
-   ========================================= */
+========================================= */
 
 @media (max-width: 1100px) {
-
     :root {
         --sidebar-width: 210px;
     }
@@ -860,11 +851,10 @@ button {
 }
 
 /* =========================================
-   RESPONSIVE : TELEPHONE
-   ========================================= */
+   RESPONSIVE : TÉLÉPHONE
+========================================= */
 
 @media (max-width: 700px) {
-
     .sidebar {
         position: relative;
         width: 100%;
@@ -983,11 +973,10 @@ button {
 }
 
 /* =========================================
-   PETITS ECRANS
-   ========================================= */
+   PETITS ÉCRANS
+========================================= */
 
 @media (max-width: 380px) {
-
     .nav-link {
         font-size: 10px;
         gap: 5px;
@@ -1010,11 +999,165 @@ button {
         font-size: 0;
     }
 
-    .network-pill i {
-        font-size: initial;
-    }
-
     .task {
         padding: 8px 5px;
+    }
+}
+
+.hint { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+/* ---------- Cartes ---------- */
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 25px 26px;
+    margin-bottom: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-m, 14px);
+    box-shadow: var(--shadow-card);
+
+
+
+    
+}
+
+.card--live { border-color: var(--success); }
+.card-title { font-size: 18px; font-weight: 700; }
+
+/* ---------- Récapitulatif ---------- */
+.recap { margin: 0; display: grid; }
+
+.recap > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.recap > div:last-child { border-bottom: 0; }
+.recap dt { color: var(--muted); font-size: 13px; }
+.recap dd { margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+
+/* ---------- Étapes de préparation (dans une carte) ---------- */
+.card .tasks { display: grid; gap: 12px; }
+
+/* ---------- Alertes ---------- */
+.alert {
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    border: 1px solid var(--primary);
+    border-radius: 10px;
+    background: var(--primary-soft);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.alert--warning { border-color: var(--warning); background: var(--warning-soft); }
+.alert--error { border-color: var(--error); background: var(--error-soft); color: var(--error); font-weight: 500; }
+.alert__body { display: flex; flex-direction: column; gap: 4px; }
+.alert__link { color: var(--primary); font-weight: 600; text-decoration: underline; }
+
+/* ---------- Session ID ---------- */
+.session-id {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 20px;
+    background: var(--success-soft);
+    border: 1px solid var(--success);
+    border-radius: 10px;
+}
+
+.session-id code { font-size: 30px; font-weight: 700; letter-spacing: .18em; color: var(--text); }
+
+/* ---------- Boutons ---------- */
+.actions { display: contents; }
+.actions-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+.actions-buttons--left { margin-left: 0; }
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 17px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: filter .15s ease, background-color .15s ease;
+}
+
+.btn--primary { background: var(--primary); color: #fff; }
+.btn--primary:hover:not(:disabled) { filter: brightness(1.07); }
+.btn--primary:disabled { opacity: .5; cursor: not-allowed; }
+.btn--primary.is-loading:disabled { opacity: 1; cursor: progress; }
+.btn--secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
+.btn--secondary:hover { background: var(--surface-2, var(--primary-soft)); }
+
+.spinner {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2.5px solid currentColor;
+    border-right-color: transparent;
+    animation: spin .8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- Langue ---------- */
+.lang { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.lang__btn { border: 0; background: transparent; color: var(--muted); padding: 7px 10px; font-size: 11px; font-weight: 700; }
+.lang__btn.is-active { background: var(--primary-soft); color: var(--primary); }
+
+/* ---------- Toasts ---------- */
+.toasts {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 50;
+    width: min(440px, calc(100% - 32px));
+}
+
+.toast {
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    border-radius: 8px;
+    box-shadow: var(--shadow-card);
+    font-size: 14px;
+}
+
+.toast--success { border-left-color: var(--success); }
+.toast--error { border-left-color: var(--error); }
+
+@media (max-width: 640px) {
+    .recap > div { flex-direction: column; gap: 2px; }
+    .recap dd { text-align: left; }
+    .session-id code { font-size: 24px; }
+}
+
+/* =========================================
+   ACCESSIBILITÉ
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
     }
 }

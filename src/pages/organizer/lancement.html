@@ -158,6 +158,7 @@
                                 type="button">
                             Copier
                         </button>
+                <p class="hint" data-i18n="live.intro">Communiquez le Session ID aux électeurs, avec leur jeton personnel. Gardez cette page ouverte : elle héberge la session.</p>
 
                     </p>
 
@@ -294,7 +295,7 @@
             <p class="alert alert--error" id="errorBox" role="alert" hidden></p>
 
 
-            <!-- RECAPITULATIF (LaunchPage.js) -->
+            <!-- RECAPITULATIF (LaunchPage.js) 
             <section class="card" aria-labelledby="recapTitle" id="recapCard">
                 <h2 class="card-title" id="recapTitle" data-i18n="recap.title">Récapitulatif</h2>
                 <dl class="recap">
@@ -303,10 +304,10 @@
                     <div><dt data-i18n="recap.choices">Choix</dt><dd id="rcChoices">—</dd></div>
                     <div><dt data-i18n="recap.voters">Électeurs autorisés</dt><dd id="rcVoters">—</dd></div>
                 </dl>
-            </section>
+            </section>-->
 
 
-            <!-- SESSION OUVERTE (LaunchPage.js) -->
+            <!-- SESSION OUVERTE (LaunchPage.js) 
             <section class="card card--live" aria-labelledby="liveTitle" id="liveCard" hidden>
                 <h2 class="card-title" id="liveTitle" data-i18n="live.title">Session ouverte</h2>
                 <p class="hint" data-i18n="live.intro">Communiquez le Session ID aux électeurs, avec leur jeton personnel. Gardez cette page ouverte : elle héberge la session.</p>
@@ -318,7 +319,7 @@
                     <button type="button" class="btn btn--secondary" id="backupKey" data-i18n="live.backup">Sauvegarder la clé privée</button>
                     <a class="btn btn--secondary" href="mes-sessions.html" data-i18n="live.sessions">Mes sessions</a>
                 </div>
-            </section>
+            </section>-->
 
 
             <!-- NOTIFICATION -->
@@ -426,33 +427,32 @@
 
 
             <!-- SECTIONS INFERIEURES -->
-            <section class="lower-grid">
+            <section class="lower-grid" aria-labelledby="recapTitle" id="recapCard">
 
-
-                <!-- PARTICIPANTS -->
-                <article class="panel">
-
-                    <div class="panel-heading">
-
-                        <div>
-                            <p class="eyebrow">CONNEXIONS</p>
-                            <h2>Participants connectés</h2>
-                        </div>
-
-                        <span class="counter" id="peer-counter">
-                            0
-                        </span>
-
+<section class="card" >
+                <h2 class="card-title" id="recapTitle" data-i18n="recap.title">Récapitulatif</h2>
+                <dl class="recap">
+                    <div><dt data-i18n="recap.type">Type</dt><dd id="rcType">—</dd></div>
+                    <div><dt data-i18n="recap.end">Fin du vote</dt><dd id="rcEnd">—</dd></div>
+                    <div><dt data-i18n="recap.choices">Choix</dt><dd id="rcChoices">—</dd></div>
+                    <div><dt data-i18n="recap.voters">Électeurs autorisés</dt><dd id="rcVoters">—</dd></div>
+                    <div><dt data-i18n="live.fingerprint">Empreinte du scrutin</dt><dd><code id="fingerprint">—</code></dd></div>
+                </dl>
+                    
+                    <div class="actions-buttons actions-buttons--left">
+                    <button type="button" class="btn btn--secondary" id="backupKey" data-i18n="live.backup">Sauvegarder la clé privée</button>
+                   <!-- <a class="btn btn--secondary" href="mes-sessions.html" data-i18n="live.sessions">Mes sessions</a>-->
+                </div>
+                    
+                    
+                    
+                    
+                    
                     </div>
-
-
-                    <ul id="peer-list" class="peer-list">
-
-                        <li class="empty-state">
-                            Aucun participant connecté pour le moment.
-                        </li>
-
-                    </ul>
+                </dl>
+            </section>
+                
+                        
 
                 </article>
 
