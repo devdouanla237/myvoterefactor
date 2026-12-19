@@ -1,0 +1,1264 @@
+diff --git a/index11.html b/index11.html
+deleted file mode 100644
+index ebabdeb..0000000
+--- a/index11.html
++++ /dev/null
+@@ -1,27 +0,0 @@
+-<!DOCTYPE html>
+-<html lang="en">
+-<head>
+-    <meta charset="UTF-8">
+-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+-    <title>Document</title>
+-</head>
+-<body>
+-    <button id="test-sound">
+-    Tester le son
+-</button>
+-<a href="./results.html" >result</a>
+-<a href="./dashboard.html" >dashboard</a>
+-<a href="./pv.html" >pv</a>
+-<a href="./demo-results.html" >results</a>
+-
+-<script type="module">
+-
+-    import { playAlertSound } from "./src/js/voter/DuplicateGuard.js";
+-
+-    document.querySelector("#test-sound").addEventListener("click", () => {
+-        playAlertSound();
+-    });
+-
+-</script>
+-</body>
+-</html>
+\ No newline at end of file
+diff --git a/join-session.html b/join-session.html
+deleted file mode 100644
+index 125c905..0000000
+--- a/join-session.html
++++ /dev/null
+@@ -1,52 +0,0 @@
+-<!doctype html>
+-<html lang="fr">
+-    <head>
+-        <meta charset="utf-8">
+-        <meta name="viewport" content="width=device-width, initial-scale=1">
+-        <title>Rejoindre une session — MyVote</title>
+-        <link rel="stylesheet" href="./src/css/variables.css">
+-        <link rel="stylesheet" href="./src/css/global.css">
+-        <link rel="stylesheet" href="./src/css/join-session.css">
+-
+-
+-                <script type="module" src="./src/js/join-session.js"></script>
+-
+-    </head>
+-<body>
+-    <main class="join-shell">
+-        <header class="topbar">
+-            <a class="brand" href="index.html"><span class="brand-mark">M</span> MyVote</a>
+-            <span class="eyebrow">ESPACE ÉLECTEUR</span>
+-        </header>
+-        <section class="join-card">
+-            <a class="back-link" href="index.html">← Retour à l’accueil</a>
+-            <div class="eyebrow">PARTICIPER À UN SCRUTIN</div>
+-            <h1>Rejoindre une session</h1>
+-            <p class="intro">Saisissez l’identifiant de session et le jeton qui vous ont été communiqués par l’organisateur.</p>
+-            <form id="join-form" novalidate>
+-                <div class="field">
+-                    <label for="session-id">Session ID</label>
+-                    <input id="session-id" type="text" maxlength="8" minlength="8" placeholder="AB12CD34" autocomplete="off" autocapitalize="characters" required><small>8 caractères : lettres majuscules et chiffres.</small>
+-                    <small class="error" id="session-error"></small>
+-                </div>
+-                <div class="field">
+-                    <label for="token">Jeton de participation</label>
+-                    <div class="token-wrap">
+-                        <input id="token" type="password" autocomplete="one-time-code" placeholder="Saisissez votre jeton" required>
+-                        <button id="toggle-token" type="button" class="show-button" aria-pressed="false">Afficher</button>
+-                    </div>
+-                    <small class="error" id="token-error"></small>
+-                </div>
+-                <div id="join-message" class="join-message" role="status" aria-live="polite">Vos informations ne sont pas envoyées tant que vous n’appuyez pas sur « Rejoindre ».</div>
+-                <button id="join-button" class="button button-primary" type="submit">
+-                    <span class="spinner" hidden></span>
+-                    <span class="button-label">Rejoindre</span>
+-                </button>
+-            </form>
+-        </section>
+-        <footer>
+-            MyVote · Système de vote pair-à-pair
+-        </footer>
+-    </main>
+-</body>
+-</html>
+diff --git a/signature.html b/signature.html
+deleted file mode 100644
+index 3b29f8a..0000000
+--- a/signature.html
++++ /dev/null
+@@ -1,44 +0,0 @@
+-<!--<!DOCTYPE html>
+-<html lang="fr">
+-<head>
+-  <meta charset="UTF-8">
+-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+-  <meta name="description" content="Génération d'une empreinte de reçu avec l'algorithme maison RHE-128 et création de son QR code.">
+-  <title>Signature du reçu — P2P-VoteEngine</title>
+-  <link rel="stylesheet" href="css/signature.css">
+-  <script defer src="js/crypto/receiptHash.js"></script>-->
+-  <!-- QRCode.js dessine le QR ; le hachage reste entièrement réalisé par RHE-128. -->
+-    <!--<script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+-  <script defer src="js/signature.js"></script>
+-</head>
+-<body>
+-  <main class="signature-shell">
+-    <header class="signature-header">
+-      <a href="index.html">← Retour à l'accueil</a>
+-      <h1>Signature du reçu de vote</h1>
+-      <p>Entrez le contenu à signer. RHE-128 calcule une empreinte maison de 24 caractères, puis la page génère un QR code contenant cette empreinte.</p>
+-    </header>
+-
+-    <section class="signature-card" aria-labelledby="form-title">
+-      <h2 id="form-title">Générer une empreinte</h2>
+-      <label class="signature-label" for="signature-input">Texte à transformer</label>
+-      <textarea id="signature-input" placeholder="Exemple : Reçu de vote — Session ABCD1234 — Bloc 001" autocomplete="off"></textarea>
+-      <div class="signature-actions">
+-        <button class="signature-btn" id="signature-generate" type="button">Générer la signature</button>
+-        <button class="signature-btn secondary" id="signature-copy" type="button" disabled>Copier l'empreinte</button>
+-        <button class="signature-btn secondary" id="signature-download" type="button" disabled>Télécharger le QR</button>
+-      </div>
+-      <p id="signature-status" role="status" aria-live="polite"></p>
+-
+-      <section class="signature-result" id="signature-result" hidden aria-live="polite">
+-        <h2>Empreinte RHE-128</h2>
+-        <output id="signature-hash"></output>
+-        <div class="qr-layout">
+-          <div id="signature-qr" aria-label="QR code contenant l'empreinte"></div>
+-          <p class="signature-hint">Scannez ce QR code pour récupérer l'empreinte. Le contenu encodé est exactement la chaîne affichée ci-dessus, et non le texte original.</p>
+-        </div>
+-      </section>
+-    </section>
+-  </main>
+-</body>
+-</html>-->
+diff --git a/src/css/dashboard.css b/src/css/results/dashboard.css
+similarity index 81%
+rename from src/css/dashboard.css
+rename to src/css/results/dashboard.css
+index e3ac3fb..bec5386 100644
+--- a/src/css/dashboard.css
++++ b/src/css/results/dashboard.css
+@@ -1,24 +1,6 @@
+ :root {
+   font-family: Inter, Segoe UI, Arial, sans-serif;
+-  color: #172033;
+-  background: #f4f6fb;
+   font-synthesis: none;
+-  --surface: #fff;
+-  --text: #172033;
+-  --muted: #758096;
+-  --line: #e7eaf1;
+-  --accent: #5146e5;
+-  --shadow: 0 8px 28px rgba(25, 35, 65, .06);
+-}
+-
+-:root[data-theme="dark"] {
+-  color-scheme: dark;
+-  --surface: #1b2232;
+-  --text: #eef1fa;
+-  --muted: #a0abc0;
+-  --line: #30394c;
+-  background: #111827;
+-  --shadow: 0 8px 28px rgba(0, 0, 0, .18);
+ }
+ 
+ * {
+@@ -27,7 +9,7 @@
+ 
+ body {
+   margin: 0;
+-  background: inherit;
++  background: var(--bg);
+   color: var(--text);
+ }
+ 
+@@ -43,7 +25,7 @@ button {
+   align-items: center;
+   justify-content: space-between;
+   background: var(--surface);
+-  border-bottom: 1px solid var(--line);
++  border-bottom: 1px solid var(--border);
+ }
+ 
+ .brand {
+@@ -62,7 +44,7 @@ button {
+   width: 34px;
+   height: 34px;
+   border-radius: 10px;
+-  background: #5146e5;
++  background: var(--primary);
+   color: white;
+   font-size: 21px;
+ }
+@@ -81,7 +63,7 @@ button {
+   padding: 9px 13px;
+   border-radius: 30px;
+   background: var(--surface);
+-  border: 1px solid var(--line);
++  border: 1px solid var(--border);
+   font-size: 12px;
+   color: var(--muted);
+ }
+@@ -91,19 +73,19 @@ button {
+   width: 8px;
+   height: 8px;
+   border-radius: 50%;
+-  background: #e05252;
++  background: var(--error);
+ }
+ 
+ .network-pill[data-state="online"] i {
+-  background: #19a974;
++  background: var(--success);
+ }
+ 
+ .network-pill[data-state="connecting"] i {
+-  background: #e6a23c;
++  background: var(--warning);
+ }
+ 
+ .icon-button {
+-  border: 1px solid var(--line);
++  border: 1px solid var(--border);
+   border-radius: 10px;
+   background: var(--surface);
+   color: var(--text);
+@@ -146,21 +128,21 @@ button {
+ }
+ 
+ .live-badge {
+-  color: #16865d;
+-  background: #eaf8f1;
++  color: var(--success);
++  background: var(--success-soft);
+   border: 0;
+   font-weight: 700;
+ }
+ 
+ .live-badge span {
+-  background: #19a974;
++  background: var(--success);
+ }
+ 
+ .election-panel,
+ .panel,
+ .metric-card {
+   background: var(--surface);
+-  border: 1px solid var(--line);
++  border: 1px solid var(--border);
+   border-radius: 16px;
+   box-shadow: var(--shadow);
+ }
+@@ -194,7 +176,7 @@ button {
+ .text-button {
+   border: 0;
+   background: none;
+-  color: var(--accent);
++  color: var(--primary);
+   font-weight: 700;
+   margin-left: 8px;
+ }
+@@ -218,19 +200,19 @@ button {
+ }
+ 
+ .primary {
+-  background: var(--accent);
++  background: var(--primary);
+   color: #fff;
+ }
+ 
+ .danger {
+-  background: #fff0f0;
+-  color: #c53b3b;
++  background: var(--error-soft);
++  color: var(--error);
+ }
+ 
+ .notice {
+-  border: 1px solid #dce4ff;
+-  background: #eef2ff;
+-  color: #4653a6;
++  border: 1px solid var(--border);
++  background: var(--primary-soft);
++  color: var(--primary);
+   padding: 13px 16px;
+   border-radius: 10px;
+   font-size: 13px;
+@@ -238,15 +220,15 @@ button {
+ }
+ 
+ .notice[data-kind="error"] {
+-  background: #fff0f0;
+-  border-color: #ffd6d6;
+-  color: #b52f2f;
++  background: var(--error-soft);
++  border-color: var(--border);
++  color: var(--error);
+ }
+ 
+ .notice[data-kind="success"] {
+-  background: #eaf8f1;
+-  border-color: #cceedd;
+-  color: #16744f;
++  background: var(--success-soft);
++  border-color: var(--border);
++  color: var(--success);
+ }
+ 
+ .metrics {
+@@ -272,23 +254,23 @@ button {
+ }
+ 
+ .purple {
+-  background: #efedff;
+-  color: #5146e5;
++  background: var(--primary-soft);
++  color: var(--primary);
+ }
+ 
+ .blue {
+-  background: #eaf3ff;
+-  color: #3479cf;
++  background: var(--primary-soft);
++  color: var(--primary);
+ }
+ 
+ .green {
+-  background: #e8f8f0;
+-  color: #199765;
++  background: var(--success-soft);
++  color: var(--success);
+ }
+ 
+ .orange {
+-  background: #fff4e6;
+-  color: #d88b25;
++  background: var(--warning-soft);
++  color: var(--warning);
+ }
+ 
+ .metric-label {
+@@ -319,7 +301,7 @@ button {
+ 
+ .progress {
+   height: 6px;
+-  background: var(--line);
++  background: var(--border);
+   border-radius: 10px;
+   margin-top: 12px;
+   overflow: hidden;
+@@ -329,7 +311,7 @@ button {
+   display: block;
+   width: 0;
+   height: 100%;
+-  background: #19a974;
++  background: var(--success);
+   border-radius: 10px;
+   transition: width .25s;
+ }
+@@ -362,8 +344,8 @@ button {
+ }
+ 
+ .counter {
+-  background: #f0efff;
+-  color: #5146e5;
++  background: var(--primary-soft);
++  color: var(--primary);
+   border-radius: 20px;
+   padding: 5px 11px;
+   font-weight: 800;
+@@ -378,7 +360,7 @@ button {
+ 
+ .peer-list li {
+   padding: 11px 0;
+-  border-bottom: 1px solid var(--line);
++  border-bottom: 1px solid var(--border);
+   font-size: 13px;
+   display: flex;
+   justify-content: space-between;
+@@ -395,7 +377,7 @@ button {
+ }
+ 
+ .peer-state {
+-  color: #16865d;
++  color: var(--success);
+   font-size: 11px;
+ }
+ 
+@@ -409,7 +391,7 @@ button {
+   gap: 12px;
+   align-items: flex-start;
+   padding: 12px 0;
+-  border-bottom: 1px solid var(--line);
++  border-bottom: 1px solid var(--border);
+ }
+ 
+ .status-row strong,
+@@ -431,17 +413,17 @@ button {
+   width: 9px;
+   height: 9px;
+   border-radius: 50%;
+-  background: #e6a23c;
++  background: var(--warning);
+   margin-top: 4px;
+   flex: none;
+ }
+ 
+ .status-dot.online {
+-  background: #19a974;
++  background: var(--success);
+ }
+ 
+ .status-dot.muted {
+-  background: #a5adbd;
++  background: var(--disabled);
+ }
+ 
+ .footnote {
+diff --git a/src/css/results/pv.css b/src/css/results/pv.css
+index c7e8b57..e0be8f0 100644
+--- a/src/css/results/pv.css
++++ b/src/css/results/pv.css
+@@ -121,7 +121,7 @@ button {
+ .sidebar-label {
+     font-size: 10px;
+     font-weight: 800;
+-    color: #98a2b3;
++    color: var(--muted);
+     letter-spacing: 1.2px;
+     margin-bottom: 15px;
+ }
+@@ -162,8 +162,8 @@ button {
+ .security-card {
+     padding: 17px;
+     border-radius: 13px;
+-    background: #f5f8ff;
+-    border: 1px solid #e7edff;
++    background: var(--surface-2);
++    border: 1px solid var(--border);
+ }
+ 
+ .security-icon {
+@@ -401,7 +401,7 @@ button {
+ 
+ .information-item {
+     padding: 16px;
+-    background: #fafbfe;
++    background: var(--surface-2);
+     border: 1px solid var(--border);
+     border-radius: 10px;
+ }
+@@ -431,7 +431,7 @@ button {
+     gap: 17px;
+     padding: 19px;
+     border: 1px solid var(--border);
+-    background: #fafbfe;
++    background: var(--surface-2);
+     border-radius: 12px;
+     margin-bottom: 18px;
+ }
+@@ -484,9 +484,9 @@ button {
+ .results-placeholder {
+     text-align: center;
+     padding: 38px 20px;
+-    border: 1px dashed #cbd5e1;
++    border: 1px dashed var(--border);
+     border-radius: 12px;
+-    background: #fafbfe;
++    background: var(--surface-2);
+ }
+ 
+ .placeholder-icon {
+diff --git a/src/css/results/result.css b/src/css/results/result.css
+index d8ce4cb..5c91c47 100644
+--- a/src/css/results/result.css
++++ b/src/css/results/result.css
+@@ -112,7 +112,7 @@ button {
+ .sidebar-label {
+     font-size: 10px;
+     font-weight: 800;
+-    color: #98a2b3;
++    color: var(--muted);
+     letter-spacing: 1.2px;
+     margin-bottom: 15px;
+ }
+@@ -151,8 +151,8 @@ button {
+ .security-card {
+     padding: 17px;
+     border-radius: 13px;
+-    background: #f5f8ff;
+-    border: 1px solid #e7edff;
++    background: var(--surface-2);
++    border: 1px solid var(--border);
+ }
+ 
+ .security-icon {
+@@ -317,9 +317,9 @@ button {
+     gap: 20px;
+     padding: 23px;
+     margin-bottom: 22px;
+-    border: 1px solid #dce6ff;
++    border: 1px solid var(--border);
+     border-radius: var(--radius-medium);
+-    background: linear-gradient(110deg, #f2f6ff, #ffffff);
++    background: linear-gradient(110deg, var(--primary-soft), var(--surface));
+ }
+ 
+ .election-avatar {
+@@ -506,7 +506,7 @@ button {
+ .results-table th {
+     padding: 14px 12px;
+     color: var(--text-secondary);
+-    background: #f8f9fc;
++    background: var(--surface-2);
+     font-size: 10px;
+     font-weight: 700;
+     border-bottom: 1px solid var(--border);
+@@ -519,7 +519,7 @@ button {
+ }
+ 
+ .results-table tbody tr:hover {
+-    background: #fafbff;
++    background: var(--surface-2);
+ }
+ 
+ .results-table tbody tr:last-child td {
+@@ -538,7 +538,7 @@ button {
+     width: 100%;
+     min-width: 90px;
+     height: 7px;
+-    background: #edf0f5;
++    background: var(--surface-2);
+     border-radius: 20px;
+     overflow: hidden;
+ }
+@@ -599,7 +599,7 @@ button {
+     align-items: center;
+     gap: 14px;
+     padding: 16px;
+-    background: #fafbfe;
++    background: var(--surface-2);
+     border: 1px solid var(--border);
+     border-radius: 11px;
+ }
+@@ -661,9 +661,9 @@ button {
+ .empty-state {
+     padding: 27px 15px;
+     text-align: center;
+-    border: 1px dashed #cbd5e1;
++    border: 1px dashed var(--border);
+     border-radius: 11px;
+-    background: #fafbfe;
++    background: var(--surface-2);
+ }
+ 
+ .empty-state span {
+diff --git a/src/css/results/results-theme.css b/src/css/results/results-theme.css
+new file mode 100644
+index 0000000..cadb640
+--- /dev/null
++++ b/src/css/results/results-theme.css
+@@ -0,0 +1,47 @@
++/* =========================================
++   RESULTS · PONT VERS LES JETONS PARTAGÉS
++   À charger EN DERNIER dans chaque page results
++   (dashboard, results, pv) : il reprend les couleurs de
++   ../variables.css pour que ces pages suivent le thème
++   clair/sombre choisi sur le reste de l'application.
++========================================= */
++@import url("../variables.css");
++
++:root {
++  --background: var(--bg);
++  --text-primary: var(--text);
++  --text-secondary: var(--muted);
++  --primary-light: var(--primary-soft);
++  --primary-dark: color-mix(in srgb, var(--primary) 78%, black);
++  --success-light: var(--success-soft);
++  --danger: var(--error);
++  --danger-light: var(--error-soft);
++  --warning-light: var(--warning-soft);
++  --purple: #8153d7;
++  --purple-light: #f2edff;
++}
++
++:root[data-theme="dark"] {
++  --purple: #b69cf5;
++  --purple-light: #2a2150;
++}
++
++body { background: var(--bg); color: var(--text); }
++
++/* Bouton de thème (id="themeSingle", géré par ThemeManager) */
++.theme-toggle {
++  display: inline-grid;
++  place-items: center;
++  width: 40px;
++  height: 40px;
++  border: 1px solid var(--border);
++  border-radius: 50%;
++  background: var(--surface);
++  color: var(--text);
++  font-size: 18px;
++  line-height: 1;
++  cursor: pointer;
++}
++.theme-toggle:hover { background: var(--hover); }
++:root[data-theme="dark"] .theme-toggle .icon-moon,
++:root[data-theme="light"] .theme-toggle .icon-sun { display: none; }
+diff --git a/src/js/dashboard.js b/src/js/results/dashboard.js
+similarity index 93%
+rename from src/js/dashboard.js
+rename to src/js/results/dashboard.js
+index d167d34..b8b5417 100644
+--- a/src/js/dashboard.js
++++ b/src/js/results/dashboard.js
+@@ -1,6 +1,6 @@
+-import { network, hostSession } from "./NetworkManager/host.js";
+-import { startMesh, stopMesh } from "./NetworkManager/mesh.js";
+-import { router, MESSAGE_TYPES } from "./NetworkManager/router.js";
++import { network, hostSession } from "../NetworkManager/host.js";
++import { startMesh, stopMesh } from "../NetworkManager/PeerMesh.js";
++import { router, MESSAGE_TYPES } from "../NetworkManager/router.js";
+ 
+ const $ = (id) => document.getElementById(id);
+ 
+@@ -430,27 +430,8 @@ $("close-session").addEventListener("click", () => {
+ });
+ 
+ 
+-// ======================================================
+-// THÈME
+-// ======================================================
+-
+-$("theme-toggle").addEventListener("click", () => {
+-
+-  const root = document.documentElement;
+-
+-  const next =
+-    root.dataset.theme === "dark"
+-      ? "light"
+-      : "dark";
++// Le thème est géré par shared/theme_lang.js (ThemeManager, bouton #themeSingle)
+ 
+-  root.dataset.theme = next;
+-
+-  localStorage.setItem("p2pve.theme", next);
+-
+-  $("theme-toggle").textContent =
+-    next === "dark" ? "☀" : "☾";
+-
+-});
+ 
+ 
+ // ======================================================
+diff --git a/src/js/shared/theme_lang1.js b/src/js/shared/theme_lang1.js
+deleted file mode 100644
+index 8d0f710..0000000
+--- a/src/js/shared/theme_lang1.js
++++ /dev/null
+@@ -1,173 +0,0 @@
+-// P2P-VoteEngine · Page Accueil
+-// Thème (sombre par défaut), langue (FR/EN) et indicateur réseau.
+-import { I18N } from "../shared/I8n";
+-const root = document.documentElement;
+-const THEME_KEY = "p2pve.theme";
+-const LANG_KEY = "p2pve.lang";
+-
+-/* ---------------- Thème ---------------- */
+-function safeGet(key) {
+-  try { return localStorage.getItem(key); } catch { return null; }
+-}
+-function safeSet(key, value) {
+-  try { localStorage.setItem(key, value); } catch { /* stockage indisponible */ }
+-}
+-
+-function applyTheme(theme) {
+-  root.setAttribute("data-theme", theme);
+-  document.querySelectorAll("[data-theme-set]").forEach(btn => {
+-    const active = btn.dataset.themeSet === theme;
+-    btn.classList.toggle("is-active", active);
+-    btn.setAttribute("aria-pressed", String(active));
+-  });
+-  safeSet(THEME_KEY, theme);
+-}
+-
+-// Sombre par défaut ; on respecte le choix mémorisé s'il existe
+-applyTheme(safeGet(THEME_KEY) === "light" ? "light" : "dark");
+-
+-document.querySelectorAll("[data-theme-set]").forEach(btn =>
+-  btn.addEventListener("click", () => applyTheme(btn.dataset.themeSet))
+-);
+-document.getElementById("themeSingle").addEventListener("click", () =>
+-  applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark")
+-);
+-
+-/* ---------------- Langue ---------------- */
+-
+-
+-let currentLang = "fr";
+-
+-
+-export function getTranslation(object, path) {
+-
+-    return path.split(".").reduce(
+-        (current, key) => current?.[key],
+-        object,
+-        
+-    )
+-
+-}
+-
+-function applyLang(lang) {
+-
+-    const translations = I18N[lang];
+-
+-    if (!translations) {
+-        console.warn(`Langue non disponible1 : ${lang}`);
+-        return;
+-    }
+-
+-    currentLang = lang;
+-    root.lang = lang;
+-console.log("Page :", getPageName());
+-    // Traduire tous les éléments
+-    document.querySelectorAll("[data-i18n]").forEach(element => {
+-        
+-        const key =getPageName()+"."+element.dataset.i18n;
+-        const translation = getTranslation(translations, key);
+-console.log(getTranslation(I18N.fr, "admin.actions.next"))
+-        if (translation === undefined) {
+-            console.warn(`Traduction manquante : ${key}`);
+-
+-            return;
+-        }
+-
+-        element.textContent = translation;
+-
+-    });
+-
+-
+-    // Traduire les attributs HTML
+-    document.querySelectorAll("[data-i18n-placeholder]").forEach(element => {
+-const valeur = element.getAttribute("data-i18n-placeholder");
+-        const key1 =getPageName()+"."+valeur
+-
+-        const translation = getTranslation(translations, key1);
+-        console.log(translation+"ddsd")
+-console.log(key1+"ugguih")
+-        if (translation === undefined) {
+-            console.warn(`Traduction manquante1 : ${key1}`);
+-            return;
+-        }
+-
+-element.placeholder = translation;
+-    });
+-  
+-    ;
+-
+-    // Actualiser les boutons de langue
+-    document.querySelectorAll("[data-lang]").forEach(button => {
+-
+-        const active = button.dataset.lang === lang;
+-
+-        button.classList.toggle("is-active", active);
+-
+-        button.setAttribute("aria-pressed", String(active));
+-
+-    });
+-
+-    safeSet(LANG_KEY, lang);
+-
+-   //< updateNetwork();
+-}
+-
+-
+-
+-
+-const langButtons = document.querySelectorAll(".lang__btn");
+-
+-langButtons.forEach(button => {
+-
+-    button.addEventListener("click", () => {
+-
+-        // Récupérer la langue sélectionnée
+-        const lang = button.dataset.lang;
+-
+-        // Mettre à jour l'apparence des boutons
+-        langButtons.forEach(btn => {
+-            const isActive = btn === button;
+-
+-            btn.classList.toggle("is-active", isActive);
+-            btn.setAttribute("aria-pressed", isActive);
+-        });
+-
+- applyLang(lang)
+-        // Changer la langue de l'application
+-        console.log("Langue sélectionnée :", lang);
+-
+-    });
+-
+-});
+-
+-/* ---------------- Indicateur réseau ----------------
+-   Sur l'accueil, aucun pair n'est connecté : on reflète seulement l'état
+-   de la connexion Internet. Les pages suivantes passeront data-state à
+-   "degraded" (pairs partis) ou "offline" et afficheront le vrai nombre de pairs. */
+-const net = document.getElementById("net");
+-const netLabel = document.getElementById("netLabel");
+-
+-// function updateNetwork() {
+-//   const online = navigator.onLine;
+-//   net.dataset.state = online ? "online" : "offline";
+-//   const labels = I18N[currentLang].net;
+-//   netLabel.textContent = online ? labels.online : labels.offline;
+-// }
+-// window.addEventListener("online", updateNetwork);
+-// window.addEventListener("offline", updateNetwork);
+-
+-applyLang(safeGet(LANG_KEY) === "en" ? "en" : "fr");
+-
+-// recupere le nom de la page 
+-function getPageName() {
+-    const filename = window.location.pathname
+-        .split("/")
+-        .filter(Boolean)
+-        .pop();
+-
+-    if (!filename || filename === "index.html") {
+-        return "index";
+-    }
+-
+-    return filename.replace(/\.html$/, "");
+-}
+diff --git a/src/js/voter/DuplicateGuard copy.js b/src/js/voter/DuplicateGuard copy.js
+deleted file mode 100644
+index 9ed4b8b..0000000
+--- a/src/js/voter/DuplicateGuard copy.js	
++++ /dev/null
+@@ -1,100 +0,0 @@
+-/**
+- * DuplicateGuard.js : réaction à une tentative de double vote.
+- *   - playAlertSound() : joue le fichier audio de la langue courante (fr / en)
+- *   - lockElement(el)  : rend une zone totalement inerte (plus de clic, de saisie ni de focus clavier)
+- *
+- * Fichiers à fournir (Vite les copie et les renomme au build) :
+- *   src/assets/sounds/already-voted.fr.mp3
+- *   src/assets/sounds/already-voted.en.mp3
+- * Pour ajouter une langue : un fichier de plus et une ligne dans SOUNDS.
+- * Si le fichier est absent ou refusé par le navigateur, un double bip généré par code le remplace.
+- */
+-
+-// Les chemins doivent rester écrits en toutes lettres : c'est ce qui permet à Vite de les repérer
+-const SOUNDS = {
+-    fr: new URL("../../assets/sounds/already-voted.fr.mp3", import.meta.url).href,
+-    en: new URL("../../assets/sounds/already-voted.en.mp3", import.meta.url).href
+-};
+-
+-const DEFAULT_LANG = "fr";
+-
+-const audios = {};
+-
+-let audioContext = null;
+-
+-function playBeep() {
+-
+-    try {
+-
+-        const Context = globalThis.AudioContext ?? globalThis.webkitAudioContext;
+-
+-        if (!Context) {
+-            return;
+-        }
+-
+-        audioContext ??= new Context();
+-
+-        // Le navigateur peut créer le contexte « suspendu » tant qu'il n'y a pas eu de geste
+-        audioContext.resume?.();
+-
+-        [0, 0.28].forEach((delay, i) => {
+-
+-            const start = audioContext.currentTime + delay;
+-            const oscillator = audioContext.createOscillator();
+-            const gain = audioContext.createGain();
+-
+-            oscillator.type = "square";
+-            oscillator.frequency.value = i === 0 ? 440 : 330;
+-
+-            gain.gain.setValueAtTime(0.0001, start);
+-            gain.gain.exponentialRampToValueAtTime(0.18, start + 0.02);
+-            gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.24);
+-
+-            oscillator.connect(gain).connect(audioContext.destination);
+-            oscillator.start(start);
+-            oscillator.stop(start + 0.26);
+-        });
+-
+-    } catch {
+-        /* son indisponible : le message reste affiché */
+-    }
+-}
+-
+-
+-/** Joue le son de la langue affichée à cet instant (la langue peut changer en cours de page). */
+-export function playAlertSound() {
+-
+-    const lang = Object.hasOwn(SOUNDS, document.documentElement.lang)
+-        ? document.documentElement.lang
+-        : DEFAULT_LANG;
+-
+-    try {
+-
+-        const audio = audios[lang] ??= new Audio(SOUNDS[lang]);
+-
+-        audio.currentTime = 0;
+-
+-        // Fichier introuvable, illisible ou lecture bloquée : on se rabat sur le bip
+-        audio.play().catch(playBeep);
+-
+-    } catch {
+-
+-        playBeep();
+-    }
+-}
+-
+-
+-/** Désactive tous les contrôles de la zone et la rend non interactive. */
+-export function lockElement(element) {
+-
+-    if (!element) {
+-        return;
+-    }
+-
+-    element.querySelectorAll("input, button, select, textarea").forEach(control => {
+-        control.disabled = true;
+-    });
+-
+-    element.inert = true;                       // plus de clic, de focus ni de clavier
+-    element.setAttribute("aria-disabled", "true");
+-}
+\ No newline at end of file
+diff --git a/src/pages/admin.html b/src/pages/admin.html
+index dddd683..f0d047f 100644
+--- a/src/pages/admin.html
++++ b/src/pages/admin.html
+@@ -87,7 +87,7 @@
+           <span aria-hidden="true">/</span>
+           <span data-i18n="nav.organizer">Espace organisateur</span>
+         </nav>
+-        <a href="dashboard.html" class="btn btn--secondary" style="display:inline-flex;margin:10px 0;">Tableau de bord en direct</a>
++        <a href="results/dashboard.html" class="btn btn--secondary" style="display:inline-flex;margin:10px 0;">Tableau de bord en direct</a>
+         <h1 data-i18n="title">Création du scrutin</h1>
+         <p class="lead" data-i18n="lead">Définissez le scrutin, puis chargez le registre des électeurs autorisés.</p>
+       </div>
+diff --git a/dashboard.html b/src/pages/results/dashboard.html
+similarity index 86%
+rename from dashboard.html
+rename to src/pages/results/dashboard.html
+index 3d7839f..264d815 100644
+--- a/dashboard.html
++++ b/src/pages/results/dashboard.html
+@@ -1,21 +1,22 @@
+ <!doctype html>
+-<html lang="fr" data-theme="light">
++<html lang="fr" data-theme="dark">
+ <head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+   <meta name="color-scheme" content="light dark">
+   <title>Tableau de bord en direct · P2P-VoteEngine</title>
+ 
+-  <link rel="stylesheet" href="./src/css/dashboard.css">
+-    <link rel="stylesheet" href="./src/css/results/pv.css">
++  <link rel="stylesheet" href="../../css/results/dashboard.css">
++    <link rel="stylesheet" href="../../css/results/pv.css">
+ 
++    <link rel="stylesheet" href="../../css/results/results-theme.css">
+ </head>
+ <body>
+   <header class="topbar">
+-    <a class="brand" href="../../index.html"><span class="brand-mark">✓</span><span>P2P-VoteEngine</span></a>
++    <a class="brand" href="../../../index.html"><span class="brand-mark">✓</span><span>P2P-VoteEngine</span></a>
+     <div class="top-actions">
+       <span class="network-pill" id="network-status" data-state="offline"><i></i><span id="network-label">Réseau non démarré</span></span>
+-      <button class="icon-button" id="theme-toggle" type="button" aria-label="Changer de thème">☾</button>
++      <button class="theme-toggle" id="themeSingle" type="button" aria-label="Changer de thème"><span class="icon-sun" aria-hidden="true">☀</span><span class="icon-moon" aria-hidden="true">☾</span></button>
+     </div>
+   </header>
+ <div class="app-layout">
+@@ -39,7 +40,7 @@
+                 Tableau de bord
+             </a>
+ 
+-            <a href="./demo-results.html" class="nav-link">
++            <a href="./results.html" class="nav-link">
+                 <span class="nav-icon">▥</span>
+                 Résultats
+             </a>
+@@ -57,7 +58,7 @@
+                 <p>Les données du procès-verbal sont présentées à des fins de traçabilité.</p>
+             </div>
+ 
+-            <a href="./index.html" class="back-link">← Retour à l'accueil</a>
++            <a href="../../../index.html" class="back-link">← Retour à l'accueil</a>
+         </div>
+     </aside>
+   <main class="dashboard">
+@@ -130,6 +131,7 @@
+     <footer>MyVote · P2P-VoteEngine <span>Les indicateurs se mettent à jour sans rechargement de la page.</span></footer>
+   </main>
+ </div>
+-  <script type="module" src="./src/js/dashboard.js"></script>
++  <script type="module" src="../../js/results/dashboard.js"></script>
++<script type="module" src="../../js/shared/theme_lang.js"></script>
+ </body>
+ </html>
+diff --git a/pv.html b/src/pages/results/pv.html
+similarity index 94%
+rename from pv.html
+rename to src/pages/results/pv.html
+index f9cb3cf..f032378 100644
+--- a/pv.html
++++ b/src/pages/results/pv.html
+@@ -1,13 +1,15 @@
+ 
+ <!DOCTYPE html>
+-<html lang="fr">
++<html lang="fr" data-theme="dark">
+ <head>
+     <meta charset="UTF-8">
+     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+     <meta name="description" content="Génération du procès-verbal de scrutin - P2P-VoteEngine">
++    <meta name="color-scheme" content="light dark">
+     <title>Procès-verbal | P2P-VoteEngine</title>
+ 
+-    <link rel="stylesheet" href="./src/css/results/pv.css">
++    <link rel="stylesheet" href="../../css/results/pv.css">
++    <link rel="stylesheet" href="../../css/results/results-theme.css">
+ </head>
+ 
+ <body>
+@@ -32,7 +34,7 @@
+                 Tableau de bord
+             </a>
+ 
+-            <a href="./demo-results.html" class="nav-link">
++            <a href="./results.html" class="nav-link">
+                 <span class="nav-icon">▥</span>
+                 Résultats
+             </a>
+@@ -50,7 +52,7 @@
+                 <p>Les données du procès-verbal sont présentées à des fins de traçabilité.</p>
+             </div>
+ 
+-            <a href="./index.html" class="back-link">← Retour à l'accueil</a>
++            <a href="../../../index.html" class="back-link">← Retour à l'accueil</a>
+         </div>
+     </aside>
+ 
+@@ -65,6 +67,7 @@
+             </div>
+ 
+             <div class="topbar-right">
++                <button class="theme-toggle" id="themeSingle" type="button" aria-label="Changer de thème"><span class="icon-sun" aria-hidden="true">☀</span><span class="icon-moon" aria-hidden="true">☾</span></button>
+                 <span class="user-avatar">A</span>
+                 <div>
+                     <strong>Administrateur</strong>
+@@ -207,7 +210,7 @@
+                     Les résultats seront affichés ici lorsqu'ils auront été
+                     calculés par le module de dépouillement.
+                 </p>
+-                <a href="./demo-results.html" class="text-link">
++                <a href="./results.html" class="text-link">
+                     Accéder au dépouillement →
+                 </a>
+             </div>
+@@ -247,7 +250,7 @@
+ 
+ 
+ <script type="module">
+-    import BlockIntegrity from "./src/js/results/BlockIntegrity.js";
++    import { BlockIntegrity } from "../../js/results/BlockIntegrity.js";
+ 
+     const $ = (id) => document.getElementById(id);
+ 
+@@ -455,5 +458,6 @@
+     $("ballotCount").textContent = ledger.length || "--";
+ </script>
+ 
++<script type="module" src="../../js/shared/theme_lang.js"></script>
+ </body>
+ </html>
+diff --git a/results.html b/src/pages/results/results.html
+similarity index 94%
+rename from results.html
+rename to src/pages/results/results.html
+index 139f3ed..a40510b 100644
+--- a/results.html
++++ b/src/pages/results/results.html
+@@ -1,13 +1,15 @@
+ 
+ <!DOCTYPE html>
+-<html lang="fr">
++<html lang="fr" data-theme="dark">
+ <head>
+     <meta charset="UTF-8">
+     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+     <meta name="description" content="Résultats du scrutin - P2P-VoteEngine">
++    <meta name="color-scheme" content="light dark">
+     <title>Résultats du scrutin | MyVote</title>
+ 
+-    <link rel="stylesheet" href="./src/css/results/result.css">
++    <link rel="stylesheet" href="../../css/results/result.css">
++    <link rel="stylesheet" href="../../css/results/results-theme.css">
+ </head>
+ 
+ <body>
+@@ -50,7 +52,7 @@
+                 <p>Les résultats sont établis à partir des bulletins enregistrés dans le registre électoral.</p>
+             </div>
+ 
+-            <a href="./index.html" class="back-link">← Retour à l'accueil</a>
++            <a href="../../../index.html" class="back-link">← Retour à l'accueil</a>
+         </div>
+     </aside>
+ 
+@@ -65,6 +67,7 @@
+             </div>
+ 
+             <div class="topbar-right">
++                <button class="theme-toggle" id="themeSingle" type="button" aria-label="Changer de thème"><span class="icon-sun" aria-hidden="true">☀</span><span class="icon-moon" aria-hidden="true">☾</span></button>
+                 <span class="live-indicator"></span>
+                 <span class="connection-label">Espace de dépouillement</span>
+             </div>
+@@ -337,7 +340,8 @@
+ </div>
+ 
+ 
+-<script type="module" src="./src/js/results/results-page.js"></script>
++<script type="module" src="../../js/results/results-page.js"></script>
+ 
++<script type="module" src="../../js/shared/theme_lang.js"></script>
+ </body>
+ </html>
+diff --git a/demo-results.html b/src/test/demo-results.html
+similarity index 91%
+rename from demo-results.html
+rename to src/test/demo-results.html
+index b0af256..df08fec 100644
+--- a/demo-results.html
++++ b/src/test/demo-results.html
+@@ -3,11 +3,11 @@
+ <head>
+   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+   <meta name="color-scheme" content="light dark"><title>Résultats et audit · P2P-VoteEngine</title>
+-  <link rel="stylesheet" href="./src/css/results/results.css">
++  <link rel="stylesheet" href="../css/results/results.css">
+   <script>try{document.documentElement.dataset.theme=localStorage.getItem('p2pve.theme')||'light'}catch(e){}</script>
+ </head>
+ <body>
+-<header class="results-header"><a class="brand" href="./index.html"><span class="brand-mark">✓</span>P2P-VoteEngine</a><div class="header-actions"><span class="demo-badge">MODE DÉMONSTRATION</span><button class="btn btn-ghost" id="themeToggle" type="button">Changer de thème</button></div></header>
++<header class="results-header"><a class="brand" href="../../index.html"><span class="brand-mark">✓</span>P2P-VoteEngine</a><div class="header-actions"><span class="demo-badge">MODE DÉMONSTRATION</span><button class="btn btn-ghost" id="themeToggle" type="button">Changer de thème</button></div></header>
+ <main class="results-shell">
+   <section class="page-intro"><p class="eyebrow">MODULE M6 · DÉPOUILLEMENT</p><h1>Résultats du scrutin</h1><p>Déchiffrement, calcul des résultats, vérification de la chaîne et procès-verbal.</p></section>
+   <section class="card election-card"><div><span class="muted">Scrutin sélectionné</span><h2 id="electionTitle">Aucun scrutin chargé</h2><p>Session : <strong id="sessionId">—</strong></p></div><div class="election-stats"><div><strong id="blockCount">—</strong><span>Blocs</span></div><div><strong id="registeredCount">—</strong><span>Inscrits</span></div></div></section>
+@@ -22,6 +22,6 @@
+   <section class="card audit-card"><div class="section-heading"><div><p class="eyebrow">INTÉGRITÉ</p><h2>Audit du registre</h2><p class="muted">Contrôle du format, des doublons et du chaînage cryptographique.</p></div><button class="btn btn-secondary" id="verifyChain">Vérifier la chaîne</button></div><div id="auditPanel" hidden><p id="auditStatus" class="status"></p><div class="table-wrap"><table><thead><tr><th>Index</th><th>Empreinte du bloc</th><th>Horodatage</th></tr></thead><tbody id="auditRows"></tbody></table></div></div></section>
+   <footer class="page-footer">P2P-VoteEngine · Module M6 · Les données présentées sont fictives et destinées aux tests.</footer>
+ </main>
+-<script type="module" src="./src/js/results/results-page.js"></script>
++<script type="module" src="../js/results/results-page.js"></script>
+ <script>document.getElementById('themeToggle').addEventListener('click',()=>{const r=document.documentElement;const t=r.dataset.theme==='dark'?'light':'dark';r.dataset.theme=t;try{localStorage.setItem('p2pve.theme',t)}catch(e){}})</script>
+ </body></html>
+diff --git a/waiting-room.html b/waiting-room.html
+deleted file mode 100644
+index ac1d3e4..0000000
+--- a/waiting-room.html
++++ /dev/null
+@@ -1,77 +0,0 @@
+-<!doctype html>
+-<html lang="fr">
+-<head>
+-  <meta charset="utf-8">
+-  <meta name="viewport" content="width=device-width, initial-scale=1">
+-  <meta name="theme-color" content="#4f46e5">
+-  <title>Connexion et salle d’attente — MyVote</title>
+-  <link rel="stylesheet" href="./src/css/variables.css">
+-  <link rel="stylesheet" href="./src/css/global.css">
+-  <link rel="stylesheet" href="./src/css/waiting-room.css">
+-  <!-- Résout l'import bare "peerjs" utilisé par NetworkManager dans le navigateur. -->
+-  <script type="importmap">
+-    { "imports": { "peerjs": "https://esm.sh/peerjs@1.5.5" } }
+-  </script>
+-  <script type="module" src="./src/js/waiting-room.js"></script>
+-</head>
+-<body>
+-  <main class="waiting-shell">
+-    <header class="page-header">
+-      <a class="brand" href="index.html" aria-label="Retour à l'accueil MyVote"><span class="brand-mark">M</span><span>MyVote</span></a>
+-      <span class="secure-label"><span class="secure-dot"></span> Connexion P2P</span>
+-    </header>
+-
+-    <section class="waiting-card" aria-labelledby="page-title">
+-      <div class="eyebrow">PARTICIPATION AU SCRUTIN</div>
+-      <h1 id="page-title">Connexion et salle d’attente</h1>
+-      <p class="intro">Nous préparons votre connexion et vérifions que les participants disposent des informations nécessaires avant le vote.</p>
+-
+-      <form id="connection-form" class="connection-form">
+-        <div class="form-grid">
+-          <label class="field"><span>Votre rôle</span>
+-            <select id="role" name="role">
+-              <option value="voter">Électeur</option>
+-              <option value="host">Organisateur / hôte</option>
+-            </select>
+-          </label>
+-          <label class="field"><span>Identifiant de session</span>
+-            <input id="session-id" name="sessionId" type="text" maxlength="8" minlength="8" placeholder="AB12CD34" autocomplete="off" required>
+-            <small>8 lettres majuscules ou chiffres.</small>
+-          </label>
+-        </div>
+-        <button class="button button-primary" id="connect-button" type="submit">Se connecter</button>
+-      </form>
+-
+-      <div class="session-strip" id="session-strip" hidden>
+-        <div><span class="strip-label">SESSION</span><strong id="session-value">—</strong></div>
+-        <div><span class="strip-label">VOTRE IDENTIFIANT P2P</span><strong id="peer-value">En attente…</strong></div>
+-      </div>
+-
+-      <section class="steps" aria-label="Étapes de connexion">
+-        <article class="step" id="step-host" data-state="pending">
+-          <div class="step-icon"><span>1</span></div>
+-          <div class="step-content"><div class="step-heading"><h2>Connexion à l’hôte</h2><span class="step-status">En attente</span></div><p>Établissement de la connexion avec l’organisateur du scrutin.</p></div>
+-        </article>
+-        <article class="step" id="step-mesh" data-state="pending">
+-          <div class="step-icon"><span>2</span></div>
+-          <div class="step-content"><div class="step-heading"><h2>Maillage avec les pairs</h2><span class="step-status">En attente</span></div><p>Découverte et connexion aux autres participants du réseau.</p><div class="peer-count"><strong id="peer-count">0</strong> pair(s) connecté(s)</div><div id="mesh-note" class="step-note" aria-live="polite">Le maillage n’a pas encore démarré.</div></div>
+-        </article>
+-        <article class="step" id="step-ledger" data-state="pending">
+-          <div class="step-icon"><span>3</span></div>
+-          <div class="step-content"><div class="step-heading"><h2>Synchronisation du registre</h2><span class="step-status">En attente</span></div><p>Synchronisation des données du scrutin avec le registre distribué.</p><div class="progress-track" role="progressbar" aria-label="Progression de la synchronisation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="sync-progress"></div></div><div class="progress-caption"><span id="sync-label">En attente du registre…</span><strong id="sync-percent">0 %</strong></div></div>
+-        </article>
+-      </section>
+-
+-      <div id="global-message" class="global-message" role="status" aria-live="polite">Renseignez l’identifiant de session pour commencer.</div>
+-      <div class="action-row">
+-        <button class="button button-quiet" id="retry-button" type="button" hidden>Réessayer le maillage</button>
+-        <div class="action-spacer"></div>
+-        <button class="button button-outline" id="cancel-button" type="button">Annuler</button>
+-        <button class="button button-danger" id="quit-button" type="button">Quitter</button>
+-      </div>
+-      <div class="ready-banner" id="ready-banner" hidden><span class="ready-check">✓</span><div><strong>Vous êtes prêt à voter</strong><p>La connexion, le maillage et la synchronisation sont terminés.</p></div></div>
+-    </section>
+-    <footer>MyVote · Système de vote pair-à-pair</footer>
+-  </main>
+-</body>
+-</html>

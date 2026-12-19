@@ -1,5 +1,5 @@
 
-@import url('../variables.css');
+@import url("../base.css");
 
 :root {
     --results-max: 1180px;
@@ -521,4 +521,10 @@ th {
     .page-intro h1 {
         font-size: 26px;
     }
+}
+
+/* Graphiques SVG : base.css applique un trait à tous les <svg> */
+.chart-layout svg,
+.chart-area svg {
+    stroke: none;
 }

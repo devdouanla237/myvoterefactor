@@ -1,38 +1,7 @@
+@import url("../base.css");
 
 :root {
-    --primary: #2457d6;
-    --primary-dark: #173fa8;
-    --primary-light: #edf3ff;
-
-    --background: #f5f7fb;
-    --surface: #ffffff;
-
-    --text-primary: #182230;
-    --text-secondary: #667085;
-
-    --border: #e5eaf2;
-
-    --success: #15966b;
-    --success-light: #e9f8f1;
-
-    --danger: #d92d20;
-    --danger-light: #fff0ee;
-
-    --warning: #b7791f;
-    --warning-light: #fff7e5;
-
-    --purple: #8153d7;
-    --purple-light: #f2edff;
-
     --sidebar-width: 255px;
-
-    --radius-small: 8px;
-    --radius-medium: 14px;
-    --radius-large: 20px;
-
-    --shadow: 0 4px 18px rgba(25, 45, 85, 0.05);
-
-    --transition: 0.25s ease;
 }
 
 * {
@@ -43,8 +12,8 @@
 
 body {
     font-family: Inter, "Segoe UI", Arial, sans-serif;
-    background: var(--background);
-    color: var(--text-primary);
+    background: var(--bg);
+    color: var(--text);
     font-size: 14px;
 }
 
@@ -106,13 +75,13 @@ button {
 
 .brand span {
     font-size: 11px;
-    color: var(--text-secondary);
+    color: var(--muted);
 }
 
 .sidebar-label {
     font-size: 10px;
     font-weight: 800;
-    color: #98a2b3;
+    color: var(--muted);
     letter-spacing: 1.2px;
     margin-bottom: 15px;
 }
@@ -129,15 +98,15 @@ button {
     gap: 13px;
     padding: 13px 14px;
     border-radius: 10px;
-    color: var(--text-secondary);
+    color: var(--muted);
     font-weight: 600;
-    transition: var(--transition);
+    transition: 0.25s ease;
 }
 
 .nav-link:hover,
 .nav-link.active {
     color: var(--primary);
-    background: var(--primary-light);
+    background: var(--primary-soft);
 }
 
 .nav-icon {
@@ -151,8 +120,8 @@ button {
 .security-card {
     padding: 17px;
     border-radius: 13px;
-    background: #f5f8ff;
-    border: 1px solid #e7edff;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
 }
 
 .security-icon {
@@ -169,13 +138,13 @@ button {
     font-size: 11px;
     line-height: 1.6;
     margin-top: 7px;
-    color: var(--text-secondary);
+    color: var(--muted);
 }
 
 .back-link {
     display: block;
     margin-top: 23px;
-    color: var(--text-secondary);
+    color: var(--muted);
     font-size: 12px;
 }
 
@@ -196,7 +165,7 @@ button {
 }
 
 .breadcrumb {
-    color: var(--text-secondary);
+    color: var(--muted);
     font-size: 12px;
     margin-bottom: 6px;
 }
@@ -214,7 +183,7 @@ button {
 
 .connection-label {
     font-size: 12px;
-    color: var(--text-secondary);
+    color: var(--muted);
 }
 
 .live-indicator {
@@ -222,7 +191,7 @@ button {
     height: 9px;
     border-radius: 50%;
     background: var(--success);
-    box-shadow: 0 0 0 4px var(--success-light);
+    box-shadow: 0 0 0 4px var(--success-soft);
 }
 
 /* INTRO */
@@ -253,7 +222,7 @@ button {
 .action-panel p {
     margin-top: 10px;
     max-width: 650px;
-    color: var(--text-secondary);
+    color: var(--muted);
     line-height: 1.7;
 }
 
@@ -276,7 +245,7 @@ button {
     border-radius: 9px;
     font-size: 12px;
     font-weight: 700;
-    transition: var(--transition);
+    transition: 0.25s ease;
 }
 
 .button:hover {
@@ -291,7 +260,7 @@ button {
 
 .button-primary:hover,
 .button-secondary:hover {
-    background: var(--primary-dark);
+    background: color-mix(in srgb, var(--primary) 78%, black);
 }
 
 .button-light {
@@ -317,9 +286,9 @@ button {
     gap: 20px;
     padding: 23px;
     margin-bottom: 22px;
-    border: 1px solid #dce6ff;
-    border-radius: var(--radius-medium);
-    background: linear-gradient(110deg, #f2f6ff, #ffffff);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-m);
+    background: linear-gradient(110deg, var(--primary-soft), var(--surface));
 }
 
 .election-avatar {
@@ -356,7 +325,7 @@ button {
 
 .election-information p {
     margin-top: 6px;
-    color: var(--text-secondary);
+    color: var(--muted);
     font-size: 12px;
     line-height: 1.5;
 }
@@ -372,7 +341,7 @@ button {
 }
 
 .election-meta small {
-    color: var(--text-secondary);
+    color: var(--muted);
     font-size: 10px;
     margin-bottom: 8px;
 }
@@ -394,16 +363,16 @@ button {
 .stat-card {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius-medium);
+    border-radius: var(--radius-m);
     padding: 21px;
-    box-shadow: var(--shadow);
+    box-shadow: var(--shadow-card);
 }
 
 .stat-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    color: var(--text-secondary);
+    color: var(--muted);
     font-size: 11px;
     font-weight: 600;
     gap: 8px;
@@ -420,22 +389,22 @@ button {
 
 .stat-icon.blue {
     color: var(--primary);
-    background: var(--primary-light);
+    background: var(--primary-soft);
 }
 
 .stat-icon.green {
     color: var(--success);
-    background: var(--success-light);
+    background: var(--success-soft);
 }
 
 .stat-icon.red {
-    color: var(--danger);
-    background: var(--danger-light);
+    color: var(--error);
+    background: var(--error-soft);
 }
 
 .stat-icon.purple {
-    color: var(--purple);
-    background: var(--purple-light);
+    color: var(--accent);
+    background: var(--accent-soft);
 }
 
 .stat-card h3 {
@@ -447,7 +416,7 @@ button {
 .stat-card p {
     margin-top: 7px;
     font-size: 10px;
-    color: var(--text-secondary);
+    color: var(--muted);
 }
 
 /* CONTENT CARD */
@@ -457,8 +426,8 @@ button {
     margin-bottom: 20px;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius-medium);
-    box-shadow: var(--shadow);
+    border-radius: var(--radius-m);
+    box-shadow: var(--shadow-card);
 }
 
 .section-heading {
@@ -477,14 +446,14 @@ button {
 .section-heading p {
     margin-top: 7px;
     font-size: 11px;
-    color: var(--text-secondary);
+    color: var(--muted);
 }
 
 .result-badge {
     padding: 8px 12px;
     border-radius: 30px;
     color: var(--warning);
-    background: var(--warning-light);
+    background: var(--warning-soft);
     font-size: 10px;
     font-weight: 700;
 }
@@ -505,8 +474,8 @@ button {
 
 .results-table th {
     padding: 14px 12px;
-    color: var(--text-secondary);
-    background: #f8f9fc;
+    color: var(--muted);
+    background: var(--surface-2);
     font-size: 10px;
     font-weight: 700;
     border-bottom: 1px solid var(--border);
@@ -519,7 +488,7 @@ button {
 }
 
 .results-table tbody tr:hover {
-    background: #fafbff;
+    background: var(--surface-2);
 }
 
 .results-table tbody tr:last-child td {
@@ -528,7 +497,7 @@ button {
 
 .empty-cell {
     text-align: center;
-    color: var(--text-secondary);
+    color: var(--muted);
     padding: 35px !important;
 }
 
@@ -538,7 +507,7 @@ button {
     width: 100%;
     min-width: 90px;
     height: 7px;
-    background: #edf0f5;
+    background: var(--surface-2);
     border-radius: 20px;
     overflow: hidden;
 }
@@ -571,7 +540,7 @@ button {
 }
 
 .chart-empty {
-    color: var(--text-secondary);
+    color: var(--muted);
     font-size: 12px;
     text-align: center;
     padding: 25px;
@@ -599,7 +568,7 @@ button {
     align-items: center;
     gap: 14px;
     padding: 16px;
-    background: #fafbfe;
+    background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: 11px;
 }
@@ -610,7 +579,7 @@ button {
     flex-shrink: 0;
     display: grid;
     place-items: center;
-    background: var(--primary-light);
+    background: var(--primary-soft);
     border-radius: 10px;
     font-size: 18px;
 }
@@ -625,7 +594,7 @@ button {
 
 .verification-item p {
     margin-top: 5px;
-    color: var(--text-secondary);
+    color: var(--muted);
     font-size: 10px;
 }
 
@@ -639,17 +608,17 @@ button {
 
 .status-pill.pending {
     color: var(--warning);
-    background: var(--warning-light);
+    background: var(--warning-soft);
 }
 
 .status-pill.success {
     color: var(--success);
-    background: var(--success-light);
+    background: var(--success-soft);
 }
 
 .status-pill.danger {
-    color: var(--danger);
-    background: var(--danger-light);
+    color: var(--error);
+    background: var(--error-soft);
 }
 
 /* ERRORS */
@@ -661,9 +630,9 @@ button {
 .empty-state {
     padding: 27px 15px;
     text-align: center;
-    border: 1px dashed #cbd5e1;
+    border: 1px dashed var(--border);
     border-radius: 11px;
-    background: #fafbfe;
+    background: var(--surface-2);
 }
 
 .empty-state span {
@@ -679,7 +648,7 @@ button {
 
 .empty-state p {
     margin-top: 7px;
-    color: var(--text-secondary);
+    color: var(--muted);
     font-size: 11px;
 }
 
@@ -692,7 +661,7 @@ button {
     gap: 25px;
     padding: 30px;
     margin: 25px 0;
-    border-radius: var(--radius-large);
+    border-radius: var(--radius-l);
     background: linear-gradient(115deg, #1b438f, #285fda);
     color: white;
 }
@@ -724,7 +693,7 @@ button {
     justify-content: space-between;
     gap: 15px;
     padding: 20px 0;
-    color: var(--text-secondary);
+    color: var(--muted);
     font-size: 10px;
 }
 
@@ -917,4 +886,10 @@ a:focus-visible {
         size: A4 landscape;
         margin: 15mm;
     }
+}
+
+/* Graphiques SVG : base.css applique un trait à tous les <svg> */
+.chart-layout svg,
+.chart-area svg {
+    stroke: none;
 }

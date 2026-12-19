@@ -1,39 +1,11 @@
+@import url("../base.css");
 
 /* =========================================
    P2P-VOTEENGINE — PAGE PROCÈS-VERBAL
    ========================================= */
 
 :root {
-    --primary: #2457d6;
-    --primary-dark: #173fa8;
-    --primary-light: #edf3ff;
-
-    --background: #f5f7fb;
-    --surface: #ffffff;
-
-    --text-primary: #182230;
-    --text-secondary: #667085;
-
-    --border: #e5eaf2;
-
-    --success: #15966b;
-    --success-light: #e9f8f1;
-
-    --danger: #d92d20;
-    --danger-light: #fff0ee;
-
-    --warning: #b7791f;
-    --warning-light: #fff7e5;
-
     --sidebar-width: 255px;
-
-    --radius-small: 8px;
-    --radius-medium: 14px;
-    --radius-large: 20px;
-
-    --shadow: 0 4px 18px rgba(25, 45, 85, 0.05);
-
-    --transition: 0.25s ease;
 }
 
 /* RESET */
@@ -46,8 +18,8 @@
 
 body {
     font-family: Inter, "Segoe UI", Arial, sans-serif;
-    background: var(--background);
-    color: var(--text-primary);
+    background: var(--bg);
+    color: var(--text);
     font-size: 14px;
 }
 
@@ -113,7 +85,7 @@ button {
 
 .brand span {
     font-size: 11px;
-    color: var(--text-secondary);
+    color: var(--muted);
 }
 
 /* MENU */
@@ -121,7 +93,7 @@ button {
 .sidebar-label {
     font-size: 10px;
     font-weight: 800;
-    color: #98a2b3;
+    color: var(--muted);
     letter-spacing: 1.2px;
     margin-bottom: 15px;
 }
@@ -138,15 +110,15 @@ button {
     gap: 13px;
     padding: 13px 14px;
     border-radius: 10px;
-    color: var(--text-secondary);
+    color: var(--muted);
     font-weight: 600;
-    transition: var(--transition);
+    transition: 0.25s ease;
 }
 
 .nav-link:hover,
 .nav-link.active {
     color: var(--primary);
-    background: var(--primary-light);
+    background: var(--primary-soft);
 }
 
 .nav-icon {
@@ -162,8 +134,8 @@ button {
 .security-card {
     padding: 17px;
     border-radius: 13px;
-    background: #f5f8ff;
-    border: 1px solid #e7edff;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
 }
 
 .security-icon {
@@ -180,13 +152,13 @@ button {
     font-size: 11px;
     line-height: 1.6;
     margin-top: 7px;
-    color: var(--text-secondary);
+    color: var(--muted);
 }
 
 .back-link {
     display: block;
     margin-top: 23px;
-    color: var(--text-secondary);
+    color: var(--muted);
     font-size: 12px;
 }
 
@@ -209,7 +181,7 @@ button {
 }
 
 .breadcrumb {
-    color: var(--text-secondary);
+    color: var(--muted);
     font-size: 12px;
     margin-bottom: 6px;
 }
@@ -236,7 +208,7 @@ button {
 
 .topbar-right small {
     margin-top: 4px;
-    color: var(--text-secondary);
+    color: var(--muted);
     font-size: 11px;
 }
 
@@ -278,7 +250,7 @@ button {
 .generation-card p {
     margin-top: 10px;
     max-width: 650px;
-    color: var(--text-secondary);
+    color: var(--muted);
     line-height: 1.7;
 }
 
@@ -288,7 +260,7 @@ button {
     display: grid;
     place-items: center;
     font-size: 32px;
-    background: var(--primary-light);
+    background: var(--primary-soft);
     border-radius: 20px;
 }
 
@@ -305,8 +277,8 @@ button {
 .content-card {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius-medium);
-    box-shadow: var(--shadow);
+    border-radius: var(--radius-m);
+    box-shadow: var(--shadow-card);
 }
 
 .status-card {
@@ -320,7 +292,7 @@ button {
 }
 
 .status-label {
-    color: var(--text-secondary);
+    color: var(--muted);
     font-size: 12px;
     font-weight: 600;
 }
@@ -332,7 +304,7 @@ button {
     place-items: center;
     border-radius: 9px;
     color: var(--primary);
-    background: var(--primary-light);
+    background: var(--primary-soft);
     font-size: 18px;
 }
 
@@ -344,7 +316,7 @@ button {
 .status-card p {
     margin-top: 6px;
     font-size: 11px;
-    color: var(--text-secondary);
+    color: var(--muted);
 }
 
 /* SECTIONS */
@@ -374,7 +346,7 @@ button {
     margin-right: 8px;
     border-radius: 8px;
     color: var(--primary);
-    background: var(--primary-light);
+    background: var(--primary-soft);
     font-weight: 800;
     font-size: 11px;
 }
@@ -388,7 +360,7 @@ button {
     margin-top: 8px;
     margin-left: 38px;
     font-size: 12px;
-    color: var(--text-secondary);
+    color: var(--muted);
 }
 
 /* INFORMATIONS DU SCRUTIN */
@@ -401,14 +373,14 @@ button {
 
 .information-item {
     padding: 16px;
-    background: #fafbfe;
+    background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: 10px;
 }
 
 .information-item label {
     display: block;
-    color: var(--text-secondary);
+    color: var(--muted);
     font-size: 11px;
     margin-bottom: 9px;
 }
@@ -431,7 +403,7 @@ button {
     gap: 17px;
     padding: 19px;
     border: 1px solid var(--border);
-    background: #fafbfe;
+    background: var(--surface-2);
     border-radius: 12px;
     margin-bottom: 18px;
 }
@@ -442,7 +414,7 @@ button {
     display: grid;
     place-items: center;
     border-radius: 12px;
-    background: var(--primary-light);
+    background: var(--primary-soft);
     font-size: 21px;
 }
 
@@ -452,7 +424,7 @@ button {
 
 .integrity-description p {
     margin-top: 6px;
-    color: var(--text-secondary);
+    color: var(--muted);
     font-size: 12px;
     line-height: 1.5;
 }
@@ -466,17 +438,17 @@ button {
 
 .status-badge.pending {
     color: var(--warning);
-    background: var(--warning-light);
+    background: var(--warning-soft);
 }
 
 .status-badge.success {
     color: var(--success);
-    background: var(--success-light);
+    background: var(--success-soft);
 }
 
 .status-badge.danger {
-    color: var(--danger);
-    background: var(--danger-light);
+    color: var(--error);
+    background: var(--error-soft);
 }
 
 /* RESULTATS */
@@ -484,9 +456,9 @@ button {
 .results-placeholder {
     text-align: center;
     padding: 38px 20px;
-    border: 1px dashed #cbd5e1;
+    border: 1px dashed var(--border);
     border-radius: 12px;
-    background: #fafbfe;
+    background: var(--surface-2);
 }
 
 .placeholder-icon {
@@ -505,7 +477,7 @@ button {
     margin: 9px auto 15px;
     font-size: 12px;
     line-height: 1.7;
-    color: var(--text-secondary);
+    color: var(--muted);
 }
 
 .text-link {
@@ -522,7 +494,7 @@ button {
     border-radius: 9px;
     font-size: 12px;
     font-weight: 700;
-    transition: var(--transition);
+    transition: 0.25s ease;
 }
 
 .button:disabled {
@@ -536,7 +508,7 @@ button {
 }
 
 .button-secondary:hover {
-    background: var(--primary-dark);
+    background: color-mix(in srgb, var(--primary) 78%, black);
     transform: translateY(-1px);
 }
 
@@ -563,7 +535,7 @@ button {
     align-items: center;
     gap: 25px;
     padding: 30px;
-    border-radius: var(--radius-large);
+    border-radius: var(--radius-l);
     background: linear-gradient(115deg, #1b438f, #285fda);
     color: white;
     margin: 25px 0;
@@ -596,8 +568,9 @@ button {
     justify-content: space-between;
     gap: 15px;
     padding: 20px 0;
-    color: var(--text-secondary);
+    color: var(--muted);
     font-size: 10px;
+    text-align: left;
 }
 
 /* RESPONSIVE */
