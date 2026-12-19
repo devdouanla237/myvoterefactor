@@ -9,55 +9,85 @@
     <title>Procès-verbal | P2P-VoteEngine</title>
 
     <link rel="stylesheet" href="../../css/results/pv.css">
+        <link rel="stylesheet" href="../../css/results/dashboard.css">
+
 </head>
 
 <body>
+ <!-- BARRE SUPERIEURE -->
+    <header class="topbar">
 
+        <a class="brand" href="../../../index.html" aria-label="P2P-VoteEngine, accueil" data-i18n-aria="header.logoAria">
+            <span class="brand-mark" aria-hidden="true">✓</span>
+            <span>P2P-VoteEngine</span>
+        </a>
+
+        <div class="top-actions">
+
+            <span class="network-pill" id="net" data-state="offline" role="status" aria-live="polite">
+                <i aria-hidden="true"></i>
+                <span id="netLabel">Session non démarrée</span>
+            </span>
+
+            <div class="lang lang-mobile" role="group" aria-label="Langue" data-i18n-aria="header.languageAria">
+                <button class="lang__btn is-active" type="button" data-lang="fr" aria-pressed="true">FR</button>
+                <button class="lang__btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+            </div>
+
+            <button class="theme-toggle" id="themeSingle" type="button" aria-label="Changer de thème">
+                <span class="icon-sun" aria-hidden="true">☀</span>
+                <span class="icon-moon" aria-hidden="true">☾</span>
+            </button>
+
+        </div>
+
+    </header>
 <div class="app-layout">
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
-        <div class="brand">
-            <div class="brand-icon">V</div>
-            <div>
-                <h2>MyVote</h2>
-                <span>P2P-VoteEngine</span>
+     <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <nav class="navigation" aria-label="Espace organisateur">
+
+                <a href="./lancement.html" class="nav-link active" aria-current="page">
+                    <span class="nav-icon" aria-hidden="true">⌂</span>
+                    Tableau de bord
+                </a>
+
+                <a href="../results/results.html" class="nav-link">
+                    <span class="nav-icon" aria-hidden="true">▥</span>
+                    Résultats
+                </a>
+
+                <a href="../results/pv.html" class="nav-link">
+                    <span class="nav-icon" aria-hidden="true">▤</span>
+                    Procès-verbal
+                </a>
+
+            </nav>
+
+
+            <div class="sidebar-bottom">
+
+                <div class="security-card">
+                    <strong>Scrutin sécurisé</strong>
+                    <p>
+                        Les données du procès-verbal sont présentées
+                        à des fins de traçabilité.
+                    </p>
+                </div>
+
+                <a href="../../../index.html" class="back-link">
+                    ← Retour à l'accueil
+                </a>
+
             </div>
-        </div>
 
-        <div class="sidebar-label">MENU PRINCIPAL</div>
-
-        <nav class="navigation">
-            <a href="./dashboard.html" class="nav-link">
-                <span class="nav-icon">⌂</span>
-                Tableau de bord
-            </a>
-
-            <a href="./results.html" class="nav-link">
-                <span class="nav-icon">▥</span>
-                Résultats
-            </a>
-
-            <a href="./pv.html" class="nav-link active">
-                <span class="nav-icon">▤</span>
-                Procès-verbal
-            </a>
-        </nav>
-
-        <div class="sidebar-bottom">
-            <div class="security-card">
-                <span class="security-icon">🔒</span>
-                <strong>Scrutin sécurisé</strong>
-                <p>Les données du procès-verbal sont présentées à des fins de traçabilité.</p>
-            </div>
-
-            <a href="../../../index.html" class="back-link">← Retour à l'accueil</a>
-        </div>
-    </aside>
+        </aside>
 
 
     <!-- MAIN CONTENT -->
-    <main class="main-content">
+    <main class="dashboard">
 
         <header class="topbar">
             <div>
@@ -65,18 +95,7 @@
                 <h1>Procès-verbal</h1>
             </div>
 
-            <div class="topbar-right">
-                <div class="theme" role="group" aria-label="Thème">
-                <button class="theme__btn" type="button" data-theme-set="light" aria-label="Thème clair" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41-1.41"/></svg></button>
-                <button class="theme__btn is-active" type="button" data-theme-set="dark" aria-label="Thème sombre" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></button>
-                    </div>
-                    <button class="theme-single" id="themeSingle" type="button" aria-label="Changer de thème"><svg class="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41-1.41"/></svg><svg class="icon-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></button>
-                <span class="user-avatar">A</span>
-                <div>
-                    <strong>Administrateur</strong>
-                    <small>Gestion du scrutin</small>
-                </div>
-            </div>
+            
         </header>
 
 

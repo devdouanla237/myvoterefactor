@@ -6,12 +6,41 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
 
-    <title>Tableau de bord en direct · P2P-VoteEngine</title>
+    <title data-i18n="page.title">Lancement de la session · P2P-VoteEngine</title>
 
     <link rel="stylesheet" href="../../css/results/dashboard.css">
 </head>
 
 <body>
+
+    <!-- BARRE SUPERIEURE -->
+    <header class="topbar">
+
+        <a class="brand" href="../../../index.html" aria-label="P2P-VoteEngine, accueil" data-i18n-aria="header.logoAria">
+            <span class="brand-mark" aria-hidden="true">✓</span>
+            <span>P2P-VoteEngine</span>
+        </a>
+
+        <div class="top-actions">
+
+            <span class="network-pill" id="net" data-state="offline" role="status" aria-live="polite">
+                <i aria-hidden="true"></i>
+                <span id="netLabel">Session non démarrée</span>
+            </span>
+
+            <div class="lang lang-mobile" role="group" aria-label="Langue" data-i18n-aria="header.languageAria">
+                <button class="lang__btn is-active" type="button" data-lang="fr" aria-pressed="true">FR</button>
+                <button class="lang__btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+            </div>
+
+            <button class="theme-toggle" id="themeSingle" type="button" aria-label="Changer de thème">
+                <span class="icon-sun" aria-hidden="true">☀</span>
+                <span class="icon-moon" aria-hidden="true">☾</span>
+            </button>
+
+        </div>
+
+    </header>
 
 
     <div class="app-layout">
@@ -19,35 +48,20 @@
         <!-- SIDEBAR -->
         <aside class="sidebar">
 
-            <div class="brand">
+            <nav class="navigation" aria-label="Espace organisateur">
 
-                <div class="brand-icon">V</div>
-
-                <div>
-                    <h2>MyVote</h2>
-                    <span>P2P-VoteEngine</span>
-                </div>
-
-            </div>
-
-
-            <div class="sidebar-label">MENU PRINCIPAL</div>
-
-
-            <nav class="navigation">
-
-                <a href="./dashboard.html" class="nav-link active">
-                    <span class="nav-icon">⌂</span>
+                <a href="./lancement.html" class="nav-link active" aria-current="page">
+                    <span class="nav-icon" aria-hidden="true">⌂</span>
                     Tableau de bord
                 </a>
 
-                <a href="./results.html" class="nav-link">
-                    <span class="nav-icon">▥</span>
+                <a href="../results/results.html" class="nav-link">
+                    <span class="nav-icon" aria-hidden="true">▥</span>
                     Résultats
                 </a>
 
-                <a href="./pv.html" class="nav-link">
-                    <span class="nav-icon">▤</span>
+                <a href="../results/pv.html" class="nav-link">
+                    <span class="nav-icon" aria-hidden="true">▤</span>
                     Procès-verbal
                 </a>
 
@@ -57,16 +71,11 @@
             <div class="sidebar-bottom">
 
                 <div class="security-card">
-
-                    <span class="security-icon">🔒</span>
-
                     <strong>Scrutin sécurisé</strong>
-
                     <p>
                         Les données du procès-verbal sont présentées
                         à des fins de traçabilité.
                     </p>
-
                 </div>
 
                 <a href="../../../index.html" class="back-link">
@@ -79,43 +88,21 @@
 
 
         <!-- CONTENU PRINCIPAL -->
-        <main class="main-content">
-
-            <header class="topbar">
-                <div>
-                    <p class="breadcrumb">Espace organisateur / Session</p>
-                    <h1>Tableau de bord en direct</h1>
-                </div>
-
-                <div class="topbar-right">
-                    <div class="theme" role="group" aria-label="Thème">
-                        <button class="theme__btn" type="button" data-theme-set="light" aria-label="Thème clair" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41-1.41"/></svg></button>
-                        <button class="theme__btn is-active" type="button" data-theme-set="dark" aria-label="Thème sombre" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></button>
-                    </div>
-                    <button class="theme-single" id="themeSingle" type="button" aria-label="Changer de thème"><svg class="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41-1.41"/></svg><svg class="icon-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></button>
-                    <span class="network-pill"
-                  id="network-status"
-                  data-state="offline">
-
-                <i></i>
-                <span id="network-label">Réseau non démarré</span>
-
-            </span>
-                </div>
-            </header>
-
-            <div class="dashboard">
-
+        <main class="dashboard">
 
             <!-- TITRE -->
             <div class="heading">
 
-                <p class="subtitle">
+                <div>
+                    <h1>Tableau de bord en direct</h1>
+
+                    <p class="subtitle">
                         Suivez la participation et l’état de votre session de vote.
                     </p>
+                </div>
 
                 <span class="live-badge">
-                    <span></span>
+                    <span aria-hidden="true"></span>
                     Suivi en direct
                 </span>
 
@@ -127,54 +114,40 @@
 
                 <div class="election-info">
 
-                    <p class="muted-label">SCRUTIN EN COURS</p>
+                    <div>
+                        <p class="muted-label">Scrutin en cours</p>
 
-                    <h2 id="election-title">
-                        Scrutin P2P-VoteEngine
-                    </h2>
+                        <h2 id="rcTitle">Scrutin P2P-VoteEngine</h2>
+                    </div>
 
                     <p class="session-line">
+                        <span class="session-label">Identifiant de session</span>
+                        <strong id="sessionId">Non défini</strong>
+                        <button id="copyId" class="text-button" type="button">Copier</button>
+                    </p>
 
-                        Identifiant de session
-
-                        <strong id="session-id">
-                            Non défini
-                        </strong>
-
-                        <button id="copy-session"
-                                class="text-button"
-                                type="button">
-                            Copier
-                        </button>
-
+                    <p class="hint" data-i18n="live.intro">
+                        Communiquez le Session ID aux électeurs, avec leur jeton personnel.
+                        Gardez cette page ouverte : elle héberge la session.
                     </p>
 
                 </div>
 
 
                 <!-- ACTIONS ET PROGRESSION -->
-                <div class="session-controls">
+                <div class="session-controls" id="launchCard">
 
-
-                    <!-- BOUTONS -->
                     <div class="session-actions">
 
-                        <button id="start-session"
-                                class="button primary"
-                                type="button">
+                        <div class="actions">
+                            <button id="launchBtn" class="button primary" type="button" disabled>
+                                <span class="spinner" id="spinner" hidden></span>
+                                <span id="launchLabel">Démarrer la session</span>
+                            </button>
+                        </div>
 
-                            Démarrer la session
-
-                        </button>
-
-
-                        <button id="close-session"
-                                class="button danger"
-                                type="button"
-                                disabled>
-
+                        <button id="close-session" class="button danger" type="button" disabled>
                             Clore le scrutin
-
                         </button>
 
                     </div>
@@ -184,79 +157,36 @@
                     <ol id="tasks"
                         class="tasks"
                         aria-label="Progression du démarrage de la session"
-                        aria-live="polite"
-                        hidden>
+                        aria-live="polite">
 
-
-                        <!-- ETAPE 1 : CLES -->
-                        <li class="task"
-                            data-task="keys"
-                            data-status="pending">
-
+                        <li class="task" data-task="keys" data-status="pending">
                             <span class="task__icon" aria-hidden="true">
                                 <span class="task__symbol">1</span>
                             </span>
-
                             <div class="task__content">
-
-                                <strong class="task__title">
-                                    Clés cryptographiques
-                                </strong>
-
-                                <small class="task__detail">
-                                    En attente...
-                                </small>
-
+                                <strong class="task__title">Clés cryptographiques</strong>
+                                <small class="task__detail">En attente...</small>
                             </div>
-
                         </li>
 
-
-                        <!-- ETAPE 2 : SCRUTIN -->
-                        <li class="task"
-                            data-task="election"
-                            data-status="pending">
-
+                        <li class="task" data-task="election" data-status="pending">
                             <span class="task__icon" aria-hidden="true">
                                 <span class="task__symbol">2</span>
                             </span>
-
                             <div class="task__content">
-
-                                <strong class="task__title">
-                                    Initialisation du scrutin
-                                </strong>
-
-                                <small class="task__detail">
-                                    En attente...
-                                </small>
-
+                                <strong class="task__title">Initialisation du scrutin</strong>
+                                <small class="task__detail">En attente...</small>
                             </div>
-
                         </li>
 
-
-                        <!-- ETAPE 3 : RESEAU -->
-                        <li class="task"
-                            data-task="network"
-                            data-status="pending">
-
+                        <li class="task" data-task="network" data-status="pending">
                             <span class="task__icon" aria-hidden="true">
                                 <span class="task__symbol">3</span>
                             </span>
-
                             <div class="task__content">
-
-                                <strong class="task__title">
-                                    Démarrage du réseau P2P
-                                </strong>
-
-                                <small class="task__detail">
-                                    En attente...
-                                </small>
-
+                                <strong class="task__title">Démarrage du réseau P2P</strong>
+                                <small class="task__detail">En attente...</small>
                             </div>
-
                         </li>
 
                     </ol>
@@ -266,228 +196,154 @@
             </section>
 
 
-            <!-- NOTIFICATION -->
-            <div id="notice"
-                 class="notice"
-                 role="status"
-                 aria-live="polite">
+            <!-- PREREQUIS MANQUANTS (LaunchPage.js) -->
+            <div class="alert alert--warning" id="missing" role="alert" hidden>
+                <div class="alert__body">
+                    <strong id="missingTitle"></strong>
+                    <p><span id="missingText"></span> <a class="alert__link" id="missingLink" href="#"></a></p>
+                </div>
+            </div>
 
+            <p class="alert alert--error" id="errorBox" role="alert" hidden></p>
+
+
+            <!-- NOTIFICATION -->
+            <div id="notice" class="notice" role="status" aria-live="polite">
                 Renseignez un identifiant de session dans l’URL
                 ou démarrez une session pour activer le suivi réseau.
-
             </div>
 
 
             <!-- INDICATEURS -->
-            <section class="metrics"
-                     aria-label="Indicateurs du scrutin">
+            <section class="metrics" aria-label="Indicateurs du scrutin">
 
-
-                <!-- PAIRS CONNECTES -->
                 <article class="metric-card">
-
-                    <div class="metric-icon purple">♧</div>
-
-                    <p class="metric-label">
-                        Pairs connectés
-                    </p>
-
-                    <strong class="metric-value" id="peer-count">
-                        0
-                    </strong>
-
-                    <span class="metric-foot">
-                        Participants reliés au réseau P2P
-                    </span>
-
+                    <div class="metric-icon purple" aria-hidden="true">♧</div>
+                    <p class="metric-label">Pairs connectés</p>
+                    <strong class="metric-value" id="peerCount">0</strong>
+                    <span class="metric-foot">Participants reliés au réseau P2P</span>
                 </article>
 
-
-                <!-- VOTES RECUS -->
                 <article class="metric-card">
-
-                    <div class="metric-icon blue">▣</div>
-
-                    <p class="metric-label">
-                        Votes reçus
-                    </p>
-
+                    <div class="metric-icon blue" aria-hidden="true">▣</div>
+                    <p class="metric-label">Votes reçus</p>
                     <strong class="metric-value" id="vote-count">
                         0
                         <small id="vote-total">/ —</small>
                     </strong>
-
-                    <span class="metric-foot">
-                        Blocs de vote reçus via le réseau
-                    </span>
-
+                    <span class="metric-foot">Blocs de vote reçus via le réseau</span>
                 </article>
 
-
-                <!-- PARTICIPATION -->
                 <article class="metric-card">
-
-                    <div class="metric-icon green">％</div>
-
-                    <p class="metric-label">
-                        Taux de participation
-                    </p>
-
-                    <strong class="metric-value" id="participation">
-                        —
-                    </strong>
-
+                    <div class="metric-icon green" aria-hidden="true">％</div>
+                    <p class="metric-label">Taux de participation</p>
+                    <strong class="metric-value" id="participation">—</strong>
                     <div class="progress">
                         <span id="participation-bar"></span>
                     </div>
-
                     <span class="metric-foot" id="participation-detail">
                         Effectif électoral non renseigné
                     </span>
-
                 </article>
 
-
-                <!-- TEMPS RESTANT -->
                 <article class="metric-card">
-
-                    <div class="metric-icon orange">◷</div>
-
-                    <p class="metric-label">
-                        Temps restant
-                    </p>
-
-                    <strong class="metric-value countdown" id="countdown">
-                        —
-                    </strong>
-
+                    <div class="metric-icon orange" aria-hidden="true">◷</div>
+                    <p class="metric-label">Temps restant</p>
+                    <strong class="metric-value countdown" id="countdown">—</strong>
                     <span class="metric-foot" id="end-date-label">
                         Date de clôture non renseignée
                     </span>
-
                 </article>
 
             </section>
 
 
             <!-- SECTIONS INFERIEURES -->
-            <section class="lower-grid">
+            <div class="lower-grid">
 
+                <!-- RECAPITULATIF (masqué par LaunchPage.js si des prérequis manquent) -->
+                <section class="card" id="recapCard" aria-labelledby="recapTitle">
 
-                <!-- PARTICIPANTS -->
-                <article class="panel">
+                    <h2 class="card-title" id="recapTitle" data-i18n="recap.title">Récapitulatif</h2>
 
-                    <div class="panel-heading">
+                    <dl class="recap">
+                        <div><dt data-i18n="recap.type">Type</dt><dd id="rcType">—</dd></div>
+                        <div><dt data-i18n="recap.end">Fin du vote</dt><dd id="rcEnd">—</dd></div>
+                        <div><dt data-i18n="recap.choices">Choix</dt><dd id="rcChoices">—</dd></div>
+                        <div><dt data-i18n="recap.voters">Électeurs autorisés</dt><dd id="rcVoters">—</dd></div>
+                        <div><dt data-i18n="live.fingerprint">Empreinte du scrutin</dt><dd><code id="fingerprint">—</code></dd></div>
+                    </dl>
 
-                        <div>
-                            <p class="eyebrow">CONNEXIONS</p>
-                            <h2>Participants connectés</h2>
-                        </div>
-
-                        <span class="counter" id="peer-counter">
-                            0
-                        </span>
-
+                    <div class="actions-buttons actions-buttons--left">
+                        <button type="button" class="btn btn--secondary" id="backupKey" data-i18n="live.backup">
+                            Sauvegarder la clé privée
+                        </button>
                     </div>
 
-
-                    <ul id="peer-list" class="peer-list">
-
-                        <li class="empty-state">
-                            Aucun participant connecté pour le moment.
-                        </li>
-
-                    </ul>
-
-                </article>
+                </section>
 
 
                 <!-- ETAT DU SCRUTIN -->
-                <article class="panel">
+                <article class="panel" aria-labelledby="stateTitle">
 
                     <div class="panel-heading">
-
-                        <div>
-                            <p class="eyebrow">ÉTAT DU SCRUTIN</p>
-                            <h2>Suivi de la session</h2>
-                        </div>
-
+                        <h2 id="stateTitle">Suivi de la session</h2>
                     </div>
 
-
                     <div class="status-row">
-
                         <span class="status-dot" id="session-dot"></span>
-
                         <div>
-
-                            <strong id="session-state">
-                                En attente
-                            </strong>
-
-                            <small id="session-description">
-                                La session n’a pas encore été démarrée.
-                            </small>
-
+                            <strong id="session-state">En attente</strong>
+                            <small id="session-description">La session n’a pas encore été démarrée.</small>
                         </div>
-
                     </div>
 
-
                     <div class="status-row">
-
                         <span class="status-dot muted"></span>
-
                         <div>
-
-                            <strong>
-                                Synchronisation des votes
-                            </strong>
-
+                            <strong>Synchronisation des votes</strong>
                             <small id="ledger-state">
                                 En attente de l’intégration du registre distribué.
                             </small>
-
                         </div>
-
                     </div>
 
-
                     <p class="footnote">
-
                         Les votes affichés correspondent aux messages
                         BALLOT_BLOCK reçus. Leur validation définitive
                         doit être assurée par le module Ledger.
-
                     </p>
 
                 </article>
 
-            </section>
+
+                <!-- SESSION OUVERTE (affichée par LaunchPage.js après le démarrage) -->
+                <section class="card card--live" id="liveCard" aria-labelledby="liveTitle" hidden>
+                    <h2 class="card-title" id="liveTitle" data-i18n="live.title">Session ouverte</h2>
+                    <p class="hint" data-i18n="live.fingerprintHint">
+                        Les électeurs peuvent comparer cette empreinte pour vérifier qu'ils ont le bon scrutin.
+                    </p>
+                </section>
+
+            </div>
 
 
             <!-- PIED DE PAGE -->
             <footer>
-
                 MyVote · P2P-VoteEngine
-
-                <span>
-                    Les indicateurs se mettent à jour sans rechargement de la page.
-                </span>
-
+                <span>Les indicateurs se mettent à jour sans rechargement de la page.</span>
             </footer>
-
-            </div>
 
         </main>
 
     </div>
 
 
-    <!-- SCRIPTS -->
-    <script type="module" src="../../js/results/dashboard.js"></script>
+    <div class="toasts" id="toasts" aria-live="polite"></div>
 
+    <!-- theme_lang.js : thème, langue, textes statiques (clés « lancement.* ») -->
     <script type="module" src="../../js/shared/theme_lang.js"></script>
-
+    <script type="module" src="../../js/organizer/LaunchPage.js"></script>
 </body>
+
 </html>
