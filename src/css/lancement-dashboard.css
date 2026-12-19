@@ -82,8 +82,8 @@ code {
 .session-id code { font-size: 30px; font-weight: 700; letter-spacing: .18em; color: var(--text); }
 
 /* ---------- Boutons ---------- */
-.actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.actions-buttons { display: flex; gap: 10px; margin-left: auto; flex-wrap: wrap; }
+.actions { display: contents; }
+.actions-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
 .actions-buttons--left { margin-left: 0; }
 
 .btn {
