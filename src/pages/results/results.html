@@ -9,7 +9,6 @@
     <title>Résultats du scrutin | MyVote</title>
 
     <link rel="stylesheet" href="../../css/results/result.css">
-    <link rel="stylesheet" href="../../css/results/results-theme.css">
 </head>
 
 <body>
@@ -67,7 +66,11 @@
             </div>
 
             <div class="topbar-right">
-                <button class="theme-toggle" id="themeSingle" type="button" aria-label="Changer de thème"><span class="icon-sun" aria-hidden="true">☀</span><span class="icon-moon" aria-hidden="true">☾</span></button>
+                <div class="theme" role="group" aria-label="Thème">
+                <button class="theme__btn" type="button" data-theme-set="light" aria-label="Thème clair" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41-1.41"/></svg></button>
+                <button class="theme__btn is-active" type="button" data-theme-set="dark" aria-label="Thème sombre" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></button>
+                    </div>
+                    <button class="theme-single" id="themeSingle" type="button" aria-label="Changer de thème"><svg class="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41-1.41"/></svg><svg class="icon-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></button>
                 <span class="live-indicator"></span>
                 <span class="connection-label">Espace de dépouillement</span>
             </div>
