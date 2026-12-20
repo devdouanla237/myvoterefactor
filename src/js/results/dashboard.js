@@ -1,6 +1,8 @@
 import { network, hostSession } from "../NetworkManager/host.js";
 import { startMesh, stopMesh } from "../NetworkManager/PeerMesh.js";
 import { router, MESSAGE_TYPES } from "../NetworkManager/router.js";
+import { Election } from "../election/Election.js";
+import { loadElection } from "../organizer/sessionData.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -15,6 +17,7 @@ let started = false;
 let closed = false;
 
 let endAt = null;
+let election = null;
 let totalElectors = null;
 
 const receivedTokens = new Set();
@@ -29,22 +32,23 @@ function loadElectionInfo() {
 
   try {
 
-    const draft = JSON.parse(
-      localStorage.getItem("p2pve.ballotDraft") || "null"
-    );
+    // Données de CETTE session uniquement (plus de clé globale partagée entre scrutins)
+    const raw = sessionId ? loadElection(sessionId) : null;
 
-    if (draft?.title) {
-      $("election-title").textContent = draft.title;
-    }
+    if (raw) {
 
-    if (draft?.endAt) {
-      endAt = new Date(draft.endAt);
+      election = Election.fromJSON(raw);
+
+      $("election-title").textContent = election.title;
+
+      endAt = new Date(election.endsAt);
+
     }
 
   } catch (error) {
 
     console.warn(
-      "Impossible de lire le brouillon du scrutin :",
+      "Impossible de lire le scrutin de cette session :",
       error
     );
 
@@ -52,15 +56,11 @@ function loadElectionInfo() {
 
   const totalFromUrl = Number(params.get("totalElectors"));
 
-  const totalFromStorage = Number(
-    localStorage.getItem("p2pve.totalElectors")
-  );
-
   totalElectors =
-    Number.isInteger(totalFromUrl) && totalFromUrl > 0
-      ? totalFromUrl
-      : Number.isInteger(totalFromStorage) && totalFromStorage > 0
-        ? totalFromStorage
+    election
+      ? election.voters.length
+      : Number.isInteger(totalFromUrl) && totalFromUrl > 0
+        ? totalFromUrl
         : null;
 
   $("vote-total").textContent = `/ ${totalElectors ?? "—"}`;
@@ -246,6 +246,11 @@ function handleBallotBlock(message) {
   const block = message?.payload?.block;
 
   if (!block || typeof block.tokenHash !== "string") {
+    return;
+  }
+
+  // Un bloc dont le jeton n'appartient pas à ce scrutin n'est jamais compté
+  if (election && !election.isAuthorized(block.tokenHash)) {
     return;
   }
 
