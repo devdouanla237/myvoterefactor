@@ -1,4 +1,4 @@
-/** Calcule les indicateurs pour les trois modes définis par le cahier des charges. */
+/** Calcule les indicateurs d'UN scrutin pour les trois modes : single, multiple, weighted. */
 export class ResultsCalculator {
   calculate(ballots, election, registeredVoters) {
     if (!Array.isArray(ballots) || !election || !Array.isArray(election.choices)) throw new TypeError('Données de calcul incomplètes.');
@@ -10,21 +10,22 @@ export class ResultsCalculator {
     let expressed = 0, abstentions = 0, validBallots = 0;
     for (const ballot of ballots) {
       const selected = [...new Set((ballot.choices || []).map(String))];
-      const weight = type === 'weighted' ? Number(ballot.weight || election.weighting?.defaultWeight || 1) : 1;
+      const weight = type === 'weighted' ? Number(ballot.weight ?? election.weighting?.defaultWeight ?? 1) : 1;
       if (!Number.isFinite(weight) || weight <= 0) continue;
       if (selected.some(id => !allowed.has(id))) continue;
-      if (type === 'single' && selected.length > 1) continue;
+      if (type !== 'multiple' && selected.length > 1) continue;
       if (type === 'multiple' && election.maxChoices && selected.length > election.maxChoices) continue;
       validBallots++;
       if (!selected.length) { abstentions++; continue; }
       expressed++;
       for (const id of selected) totals[id] += weight;
     }
+    // Pourcentage = part des voix attribuées (pour le vote multiple : part des cases cochées).
     const votes = Object.values(totals).reduce((sum, n) => sum + n, 0);
-    const denominator = type === 'multiple' ? votes : votes;
-    const percentages = Object.fromEntries(Object.entries(totals).map(([id, n]) => [id, denominator ? Number((n / denominator * 100).toFixed(2)) : 0]));
+    const percentages = Object.fromEntries(Object.entries(totals).map(([id, n]) => [id, votes ? Number((n / votes * 100).toFixed(2)) : 0]));
     const registered = Math.max(0, Number(registeredVoters) || 0);
     return {
+      sessionId: election.sessionId ?? null,
       type, totals, percentages, abstentions, expressed, validBallots,
       invalidBallots: ballots.length - validBallots, votes, registeredVoters: registered,
       turnout: registered ? Number((validBallots / registered * 100).toFixed(2)) : null,
