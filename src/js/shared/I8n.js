@@ -454,7 +454,7 @@ export const I18N = {
 
 
 
-        lancement: {
+        dashboard: {
             page: { title: 'Lancement de la session · P2P-VoteEngine' },
             header: { logoAria: 'P2P-VoteEngine, accueil', languageAria: 'Langue', themeAria: 'Thème' },
             title: 'Lancement de la session',
@@ -949,7 +949,7 @@ export const I18N = {
 
 
 
-        lancement: {
+        dashboard: {
             page: { title: 'Launch the session · P2P-VoteEngine' },
             header: { logoAria: 'P2P-VoteEngine, home', languageAria: 'Language', themeAria: 'Theme' },
             title: 'Launch the session',

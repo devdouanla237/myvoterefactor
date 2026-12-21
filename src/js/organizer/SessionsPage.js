@@ -2,7 +2,7 @@ import { SessionStore } from "./SessionStore.js";
 
 export class SessionsPage {
     static CREATION_PAGE = "create-scrutin.html";
-    static LAUNCH_PAGE = "lancement.html";
+    static LAUNCH_PAGE = "dashboard.html";
 
     #store;
     #list = document.getElementById("sessionList");

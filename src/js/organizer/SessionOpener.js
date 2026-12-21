@@ -15,7 +15,7 @@ export class SessionOpener {
      * Le PeerId est le sessionId (jamais l'identifiant de l'organisateur).
      * Après TIMEOUT, SESSION_ID_TAKEN ou NETWORK_ERROR, le réseau est détruit :
      * « Réessayer » doit recharger la page.
-     * @param {Election} [election]  fourni par la page de lancement (sinon l'hôte ne répond pas à ELECTION_REQUEST)
+     * @param {Election} [election]  fourni par la page de dashboard (sinon l'hôte ne répond pas à ELECTION_REQUEST)
      */
     async open(sessionId = SessionOpener.sessionIdFromUrl(), { election = null } = {}) {
         const session = this.#store.get(sessionId);

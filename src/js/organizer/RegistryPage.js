@@ -11,7 +11,7 @@ const IDS = ["alerts", "noBallot", "ballotSummary", "weightedNote", "weightedTex
 
 export class RegistryPage {
     static BACK_PAGE = "create-scrutin.html";
-    static NEXT_PAGE = "lancement.html";
+    static NEXT_PAGE = "dashboard.html";
     static SAVE_DELAY = 500;
 
     #t; #toaster;

@@ -1,5 +1,5 @@
 /**
- * lancement.js
+ * dashboard.js
  *
  * Page « Lancement de la session » (étape 3 de l'organisateur).
  *

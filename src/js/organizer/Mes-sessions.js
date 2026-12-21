@@ -11,7 +11,7 @@ import { loadElection, removeElection, removeKey } from "./sessionData.js";
 
 // Pages à adapter si vos fichiers ont un autre nom
 const PAGE_CREATION = "create-scrutin.html";
-const PAGE_LANCEMENT = "lancement.html";
+const PAGE_LANCEMENT = "dashboard.html";
 
 const LIBELLES = {
     brouillon: "Brouillon",

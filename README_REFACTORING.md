@@ -26,7 +26,7 @@ Les deux dépôts sont mélangés dans les fichiers analysés :
 - **MyVoteRefactor** : `src/pages/{organizer,voter}/`, `src/js/{shared,ledger,election,organizer,crypto}/`, `vite.config.js`, arborescence cible du readme.
 - **MyVote** : `NetworkManager/`, `admin/`, `user/`, `utils/I8n.js`, `salle-attente.js`, `waiting-room.js`, pages de test.
 
-Fichiers non fournis : `lancement.html`, `voter.html`, `PATCH_router_ELECTION.md`, `DIAGRAMME_CLASSES_CONCEPTION.md`.
+Fichiers non fournis : `dashboard.html`, `voter.html`, `PATCH_router_ELECTION.md`, `DIAGRAMME_CLASSES_CONCEPTION.md`.
 
 ### Déjà orienté objet (à conserver presque tel quel)
 
@@ -54,7 +54,7 @@ Fichiers non fournis : `lancement.html`, `voter.html`, `PATCH_router_ELECTION.md
 6. **Normalisation du jeton non unifiée** : `joinSession.js` met en majuscules, `join.js` fait seulement `trim`. Or `tokenHash` doit être identique côté organisateur et électeur.
 7. **Les pages de test importent** `network`, `hostSession`, `joinSession`, `startMesh`, `startReconnect`, `startSync`, `createMockLedger` : ces exports doivent rester disponibles.
 8. **`receiptHash.js` est une IIFE attachée à `window`**, pas un module ES.
-9. **Fonctions annoncées mais absentes du code fourni** : IndexedDB (`LedgerRepository`), clôture, dépouillement, résultats (`results.js` est vide), page de lancement, page de vote. Ce sont des fonctionnalités à créer, pas à refactorer.
+9. **Fonctions annoncées mais absentes du code fourni** : IndexedDB (`LedgerRepository`), clôture, dépouillement, résultats (`results.js` est vide), page de dashboard, page de vote. Ce sont des fonctionnalités à créer, pas à refactorer.
 
 ---
 
@@ -341,7 +341,7 @@ Un seul diagramme serait illisible (plus de 30 classes). Le découpage suit la s
 
 ### Diagramme 3.2 : espace organisateur
 
-**Question :** comment l'organisateur prépare-t-il un scrutin, de la création au lancement ? Il suit le stepper « Scrutin, Registre, Lancement » et la page « Mes sessions ».
+**Question :** comment l'organisateur prépare-t-il un scrutin, de la création au dashboard ? Il suit le stepper « Scrutin, Registre, Lancement » et la page « Mes sessions ».
 
 | Classes | Étape |
 |---|---|
@@ -358,7 +358,7 @@ Un seul diagramme serait illisible (plus de 30 classes). Le découpage suit la s
 
 | Classes | Rôle |
 |---|---|
-| `JoinPage` | Saisie du Session ID et du jeton, lancement de la connexion. |
+| `JoinPage` | Saisie du Session ID et du jeton, dashboard de la connexion. |
 | `WaitingRoomPage` | Les trois étapes : hôte, maillage, synchronisation. |
 | `ReceiptScreen` | Affichage, copie et téléchargement du reçu. |
 | `ThemeManager`, `Translator`, `SafeStorage`, `Toaster`, `NetworkIndicator` | Services partagés : thème, langue, stockage sécurisé, notifications, pastille réseau. |
@@ -424,7 +424,7 @@ Il **orchestre** : les règles sont dans `BallotValidator`, le format du brouill
 | `BallotDraft` | Association | `build()`, `save()`, et `restore()` au retour de l'étape 2. |
 | `Toaster`, `Translator` | Dépendance | Messages et textes des erreurs. |
 
-Aucune référence au réseau : l'espace organisateur reste découplé du P2P jusqu'au lancement.
+Aucune référence au réseau : l'espace organisateur reste découplé du P2P jusqu'au dashboard.
 
 ```js
 export class BallotForm {

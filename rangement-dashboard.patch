@@ -1022,13 +1022,13 @@ index 3d7839f..264d815 100644
 +<script type="module" src="../../js/shared/theme_lang.js"></script>
  </body>
  </html>
-diff --git a/pv.html b/src/pages/results/pv.html
+diff --git a/pv.html b/src/pag../pv.html
 similarity index 94%
 rename from pv.html
-rename to src/pages/results/pv.html
+rename to src/pag../pv.html
 index f9cb3cf..f032378 100644
 --- a/pv.html
-+++ b/src/pages/results/pv.html
++++ b/src/pag../pv.html
 @@ -1,13 +1,15 @@
  
  <!DOCTYPE html>
@@ -1098,13 +1098,13 @@ index f9cb3cf..f032378 100644
 +<script type="module" src="../../js/shared/theme_lang.js"></script>
  </body>
  </html>
-diff --git a/results.html b/src/pages/results/results.html
+diff --git a/results.html b/src/pag../results.html
 similarity index 94%
 rename from results.html
-rename to src/pages/results/results.html
+rename to src/pag../results.html
 index 139f3ed..a40510b 100644
 --- a/results.html
-+++ b/src/pages/results/results.html
++++ b/src/pag../results.html
 @@ -1,13 +1,15 @@
  
  <!DOCTYPE html>

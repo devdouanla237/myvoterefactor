@@ -2,8 +2,8 @@
 
 /* =========================================
    P2P-VoteEngine · STYLES COMMUNS
-   Partagé par : lancement.css, proces-verbal.css, resultats.css
-   Priorité en cas de conflit : lancement > proces-verbal > resultats
+   Partagé par : dashboard.css, proces-verbal.css, resultats.css
+   Priorité en cas de conflit : dashboard > proces-verbal > resultats
    Couleurs : uniquement via variables.css
 ========================================= */
 

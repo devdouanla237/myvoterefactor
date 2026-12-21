@@ -57,7 +57,7 @@ index f98e425..2ecb427 100644
 @@ -410,27 +455,27 @@ export const I18N = {
  
  
-         lancement: {
+         dashboard: {
 -    page: { title: 'Lancement de la session · P2P-VoteEngine' },
 -    header: { logoAria: 'P2P-VoteEngine, accueil', languageAria: 'Langue', themeAria: 'Thème' },
 -    title: 'Lancement de la session',
@@ -747,7 +747,7 @@ index f98e425..2ecb427 100644
  
  
  
--    lancement: {
+-    dashboard: {
 -    page: { title: 'Launch the session · P2P-VoteEngine' },
 -    header: { logoAria: 'P2P-VoteEngine, home', languageAria: 'Language', themeAria: 'Theme' },
 -    title: 'Launch the session',
@@ -767,7 +767,7 @@ index f98e425..2ecb427 100644
 -        fingerprintHint: 'Voters can compare this fingerprint to check they received the right ballot.',
 -        backup: 'Back up the private key',
 -        sessions: 'My sessions'
-+        lancement: {
++        dashboard: {
 +            page: { title: 'Launch the session · P2P-VoteEngine' },
 +            header: { logoAria: 'P2P-VoteEngine, home', languageAria: 'Language', themeAria: 'Theme' },
 +            title: 'Launch the session',
