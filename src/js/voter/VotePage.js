@@ -245,6 +245,16 @@ export class VotePage {
             }
         }));
 
+        // Clôture par l'organisateur (SessionNode a déjà vérifié l'expéditeur et clos le registre)
+        this.cleanups.push(this.node.router.registerHandler("CLOSE_ELECTION", () => {
+            if (this.ledger.isClosed() && !this.done && !this.locked) {
+                this.locked = true;
+                lockElement($("screen-vote"));
+                $("vote-submit").disabled = true;
+                this._fatal(this.t.errors.ELECTION_CLOSED);
+            }
+        }));
+
         // 2. Un pair refuse un bloc pour DUPLICATE_TOKEN
         try {
             const off = this.node.router.registerHandler("REJECT", message => {

@@ -17,7 +17,7 @@
  *   - La clé privée reste sur l'appareil de l'organisateur.
  */
 import { BlockGossip } from "../NetworkManager/BlockGossip.js";
-import { router } from "../NetworkManager/router.js";
+import { router, MESSAGE_TYPES } from "../NetworkManager/router.js";
 
 import { generateKeyPair } from "../crypto/keys.js";
 
@@ -179,6 +179,12 @@ const TEXTS = {
             off: "Session non démarrée"
         },
 
+        open: ["Session active", "Les électeurs peuvent rejoindre. Les autres pages s'ouvrent dans un nouvel onglet."],
+
+        closed: ["Scrutin clos", "Aucun nouveau vote n'est accepté. Les résultats sont disponibles."],
+
+        closeConfirm: "Clore le scrutin ? Plus aucun vote ne sera accepté. Cette action est définitive.",
+
         copied: "Session ID copié.",
 
         copyFail: "Copie impossible : sélectionnez le code à la main.",
@@ -255,6 +261,12 @@ const TEXTS = {
             off: "Session not started"
         },
 
+        open: ["Session active", "Voters can join. Other pages open in a new tab."],
+
+        closed: ["Election closed", "No new vote is accepted. Results are available."],
+
+        closeConfirm: "Close the election? No more votes will be accepted. This cannot be undone.",
+
         copied: "Session ID copied.",
 
         copyFail: "Copy failed: select the code manually.",
@@ -326,6 +338,9 @@ class LaunchPage {
 
     // Indique si le réseau a été démarré.
     #launched = false;
+
+    // Scrutin clos par l'organisateur.
+    #closed = false;
 
     // Dernier état des différentes étapes.
     #lastTaskState = {};
@@ -450,18 +465,33 @@ class LaunchPage {
             attributeFilter: ["lang"]
         });
 
-        // 9. Nettoyer le réseau à la fermeture de la page.
-        window.addEventListener("beforeunload", () => {
+        // 9. Quitter la page coupe la session : demander confirmation.
+        window.addEventListener("beforeunload", event => {
 
-            if (this.#launched) {
+            if (this.#launched && !this.#closed) {
 
-                console.log("[Lancement] Fermeture du réseau.");
+                event.preventDefault();
 
-                network.destroy();
+                event.returnValue = "";
             }
         });
 
+        // Pendant le vote, les liens ne doivent pas décharger la page hôte.
+        document.addEventListener("click", event => this.#keepAlive(event), true);
+
         this.#refreshTexts();
+
+        // 10. Reprendre l'état de la session après un retour ou une actualisation.
+        if (this.#session?.status === "close") {
+
+            this.#showClosed();
+
+        } else if (this.#session?.status === "ouverte" && this.#stored) {
+
+            console.log("[Dashboard] Session ouverte : redémarrage automatique.");
+
+            this.#launch();
+        }
 
         console.log("[Lancement] Initialisation terminée.");
     }
@@ -685,6 +715,12 @@ class LaunchPage {
     ===================================================== */
 
     #bindEvents() {
+
+        // Bouton de clôture.
+        $("close-session").addEventListener("click", () => {
+
+            this.#closeElection();
+        });
 
         // Bouton de démarrage.
         $("launchBtn").addEventListener("click", () => {
@@ -1103,7 +1139,11 @@ class LaunchPage {
         // Afficher la carte de session active.
         $("liveCard").hidden = false;
 
-        $("launchCard").querySelector(".actions").hidden = true;
+        $("launchCard").querySelector(".actions").style.display = "none";
+
+        $("close-session").disabled = false;
+
+        this.#setState(T().open);
 
         this.#renderNet();
 
@@ -1115,6 +1155,83 @@ class LaunchPage {
         });
 
         console.log("[Lancement] Session ouverte avec succès.");
+    }
+
+
+    /* =====================================================
+       MAINTIEN ET CLÔTURE DE LA SESSION
+    ===================================================== */
+
+    #keepAlive(event) {
+
+        const link = event.target.closest?.("a[href]");
+
+        if (!link || !this.#launched || this.#closed) return;
+
+        // Recharger le Dashboard couperait la session : on reste sur la page.
+        if (link.pathname === location.pathname) {
+
+            event.preventDefault();
+
+            return;
+        }
+
+        link.target = "_blank";
+
+        link.rel = "noopener";
+    }
+
+
+    #closeElection() {
+
+        if (!this.#ledger || this.#closed || !confirm(T().closeConfirm)) return;
+
+        const finalLength = this.#ledger.getLength();
+
+        // L'hôte refuse désormais tout nouveau bloc.
+        this.#ledger.close(finalLength);
+
+        this.#store.setStatus(this.#session.sessionId, "close");
+
+        router.broadcast(router.create(MESSAGE_TYPES.CLOSE_ELECTION, {
+
+            closedAt: Date.now(),
+
+            finalLength
+        }));
+
+        console.log("[Dashboard] Scrutin clos | blocs :", finalLength);
+
+        // Les liens reprennent leur comportement normal.
+        document.querySelectorAll("a[target=_blank]").forEach(a => a.removeAttribute("target"));
+
+        this.#showClosed();
+    }
+
+
+    #showClosed() {
+
+        this.#closed = true;
+
+        $("sessionId").textContent = this.#session.sessionId;
+
+        $("launchCard").querySelector(".actions").style.display = "none";
+
+        $("close-session").disabled = true;
+
+        this.#setState(T().closed);
+    }
+
+
+    #setState([title, text]) {
+
+        $("session-state").textContent = title;
+
+        $("session-description").textContent = text;
+
+        $("notice").textContent = text;
+
+        $("session-dot").classList.toggle("online", !this.#closed);
     }
 
 
