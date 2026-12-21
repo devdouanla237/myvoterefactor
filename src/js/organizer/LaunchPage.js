@@ -32,6 +32,7 @@ import { RegistryVault } from "./RegistryVault.js";
 import TokenHasher from "./TokenHasher.js";
 
 import { SessionStore } from "./SessionStore.js";
+import { readSessionId, keepSessionInLinks } from "../shared/sessionId.js";
 
 import { Ledger } from "../ledger/Ledger.js";
 import { BlockValidator } from "../ledger/BlockValidator.js";
@@ -348,9 +349,12 @@ class LaunchPage {
         this.#draft = this.#readDraft();
 
         // 2. Récupérer la session présente dans l'URL.
-        const params = new URLSearchParams(location.search);
+        const sessionId = readSessionId(location.search);
 
-        const sessionId = params.get("session");
+        console.log("[Dashboard] Session ID :", sessionId);
+
+        // Avant tout retour anticipé : le menu garde la session.
+        keepSessionInLinks(document, sessionId);
 
         this.#session = this.#store.get(sessionId);
 
@@ -768,6 +772,7 @@ class LaunchPage {
 
             // Ajouter le Session ID dans l'adresse.
             history.replaceState(null, "", `?session=${id}`);
+            keepSessionInLinks(document, id);
 
             // ÉTAPE 1 : préparation des clés.
             step = "keys";
