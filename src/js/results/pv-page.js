@@ -1,6 +1,7 @@
 import { ResultsService } from './ResultsService.js';
 import { MinutesExporter } from './MinutesExporter.js';
 import { escapeHtml as esc, formatDate, TYPE_LABELS, readSessionId } from './format.js';
+import { keepSessionInLinks } from '../shared/sessionId.js';
 
 /** Page « Procès-verbal » : un PV par scrutin, désigné par ?session=XXXXXXXX. */
 export class PvPage {
@@ -16,18 +17,18 @@ export class PvPage {
     this.$('verifyButton')?.addEventListener('click', () => this.verify());
     this.$('printButton')?.addEventListener('click', () => this.win.print());
     this.$('downloadButton')?.addEventListener('click', () => this.download());
+    console.log('[PV Results] URL :', this.win.location.href);
+    console.log('[PV Results] Session ID récupéré :', this.sessionId);
     this.patchLinks();
     return this.load();
   }
 
   patchLinks() {
-    if (!this.sessionId) return;
-    this.doc.querySelectorAll('a[href$="pv.html"], a[href$="results.html"]').forEach(a => {
-      a.setAttribute('href', `${a.getAttribute('href').split('?')[0]}?session=${encodeURIComponent(this.sessionId)}`);
-    });
+    keepSessionInLinks(this.doc, this.sessionId);
   }
 
   async load() {
+    console.log('[PV Results] Récupération des données...');
     try {
       const info = await this.service.inspect(this.sessionId);
       const e = info.election;
@@ -41,6 +42,7 @@ export class PvPage {
     } catch (error) { this.showError(error); return null; }
     const report = await this.service.loadSaved(this.sessionId).catch(() => null)
       ?? await this.service.compute(this.sessionId).catch(() => null);
+    console.log('[PV Results] Données récupérées :', report);
     if (report) this.renderResults(report);
     return report;
   }

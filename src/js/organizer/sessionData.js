@@ -11,6 +11,8 @@
 
 const CLE_SCRUTIN = "p2pve.election.";
 const CLE_PRIVEE = "p2pve.privateKey.";
+// Paire de clés telle que le Dashboard (LaunchPage.js) l'enregistre
+const CLE_PAIRE = "p2pve.keys.";
 
 
 function ecrire(cle, valeur) {
@@ -59,9 +61,12 @@ export function saveKey(sessionId, cle) {
 }
 
 export function loadKey(sessionId) {
-    return lire(CLE_PRIVEE + sessionId);
+    return lire(CLE_PRIVEE + sessionId)
+        ?? lire(CLE_PAIRE + sessionId)?.privateKey
+        ?? null;
 }
 
 export function removeKey(sessionId) {
     localStorage.removeItem(CLE_PRIVEE + sessionId);
+    localStorage.removeItem(CLE_PAIRE + sessionId);
 }

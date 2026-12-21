@@ -18,7 +18,4 @@ export function formatDate(value, fallback = 'Non renseignée') {
   return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString('fr-FR');
 }
 
-/** Normalise l'identifiant lu dans l'URL (?session=ABCDEFGH). */
-export function readSessionId(search) {
-  return (new URLSearchParams(search || '').get('session') || '').trim().toUpperCase();
-}
+export { readSessionId } from '../shared/sessionId.js';

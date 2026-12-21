@@ -2,6 +2,7 @@ import { ResultsService, ResultsError } from './ResultsService.js';
 import { MinutesExporter } from './MinutesExporter.js';
 import { ChartRenderer } from './ChartRenderer.js';
 import { escapeHtml as esc, TYPE_LABELS, readSessionId } from './format.js';
+import { keepSessionInLinks } from '../shared/sessionId.js';
 
 /** Page « Résultats » : affiche le dépouillement d'UN scrutin, désigné par ?session=XXXXXXXX. */
 export class ResultsPage {
@@ -18,17 +19,14 @@ export class ResultsPage {
   init() {
     this.$('refreshButton')?.addEventListener('click', () => this.refresh());
     this.$('exportButton')?.addEventListener('click', () => this.export());
+    console.log('[Results] URL :', this.win.location.href);
+    console.log('[Results] Session ID récupéré :', this.sessionId);
     this.patchLinks();
     return this.refresh();
   }
 
-  /** Les liens vers les autres pages Results gardent la session courante. */
   patchLinks() {
-    if (!this.sessionId) return;
-    this.doc.querySelectorAll('a[href$="pv.html"], a[href$="results.html"]').forEach(a => {
-      const base = a.getAttribute('href').split('?')[0];
-      a.setAttribute('href', `${base}?session=${encodeURIComponent(this.sessionId)}`);
-    });
+    keepSessionInLinks(this.doc, this.sessionId);
   }
 
   async refresh() {
