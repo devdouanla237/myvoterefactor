@@ -32,6 +32,7 @@ import { RegistryVault } from "./RegistryVault.js";
 import TokenHasher from "./TokenHasher.js";
 
 import { SessionStore } from "./SessionStore.js";
+import { DashboardPanel } from "./DashboardPanel.js";
 import { readSessionId, keepSessionInLinks } from "../shared/sessionId.js";
 
 import { Ledger } from "../ledger/Ledger.js";
@@ -179,7 +180,7 @@ const TEXTS = {
             off: "Session non démarrée"
         },
 
-        open: ["Session active", "Les électeurs peuvent rejoindre. Les autres pages s'ouvrent dans un nouvel onglet."],
+        open: ["Session active", "Les électeurs peuvent rejoindre. Résultats et PV s'affichent sans quitter le Dashboard."],
 
         closed: ["Scrutin clos", "Aucun nouveau vote n'est accepté. Les résultats sont disponibles."],
 
@@ -263,7 +264,7 @@ const TEXTS = {
             off: "Session not started"
         },
 
-        open: ["Session active", "Voters can join. Other pages open in a new tab."],
+        open: ["Session active", "Voters can join. Results and report open without leaving the Dashboard."],
 
         closed: ["Election closed", "No new vote is accepted. Results are available."],
 
@@ -483,8 +484,8 @@ class LaunchPage {
             }
         });
 
-        // Pendant le vote, les liens ne doivent pas décharger la page hôte.
-        document.addEventListener("click", event => this.#keepAlive(event), true);
+        // Résultats et PV s'affichent par-dessus le Dashboard, sans le quitter.
+        new DashboardPanel();
 
         this.#refreshTexts();
 
@@ -1243,26 +1244,6 @@ class LaunchPage {
     }
 
 
-    #keepAlive(event) {
-
-        const link = event.target.closest?.("a[href]");
-
-        if (!link || !this.#launched || this.#closed) return;
-
-        // Recharger le Dashboard couperait la session : on reste sur la page.
-        if (link.pathname === location.pathname) {
-
-            event.preventDefault();
-
-            return;
-        }
-
-        link.target = "_blank";
-
-        link.rel = "noopener";
-    }
-
-
     #closeElection() {
 
         if (!this.#ledger || this.#closed || !confirm(T().closeConfirm)) return;
@@ -1282,9 +1263,6 @@ class LaunchPage {
         }));
 
         console.log("[Dashboard] Scrutin clos | blocs :", finalLength);
-
-        // Les liens reprennent leur comportement normal.
-        document.querySelectorAll("a[target=_blank]").forEach(a => a.removeAttribute("target"));
 
         this.#showClosed();
     }
