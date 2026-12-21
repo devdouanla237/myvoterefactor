@@ -183,6 +183,8 @@ const TEXTS = {
 
         closed: ["Scrutin clos", "Aucun nouveau vote n'est accepté. Les résultats sont disponibles."],
 
+        elsewhere: ["Session déjà démarrée", "Elle est active dans un autre onglet : revenez-y pour la suivre ou la clore."],
+
         closeConfirm: "Clore le scrutin ? Plus aucun vote ne sera accepté. Cette action est définitive.",
 
         copied: "Session ID copié.",
@@ -265,6 +267,8 @@ const TEXTS = {
 
         closed: ["Election closed", "No new vote is accepted. Results are available."],
 
+        elsewhere: ["Session already started", "It is running in another tab: go back to it to follow or close it."],
+
         closeConfirm: "Close the election? No more votes will be accepted. This cannot be undone.",
 
         copied: "Session ID copied.",
@@ -341,6 +345,9 @@ class LaunchPage {
 
     // Scrutin clos par l'organisateur.
     #closed = false;
+
+    // Cet onglet héberge la session (verrou partagé entre onglets).
+    #hostLock = false;
 
     // Dernier état des différentes étapes.
     #lastTaskState = {};
@@ -806,6 +813,14 @@ class LaunchPage {
 
             const id = this.#session.sessionId;
 
+            // Un autre onglet héberge déjà cette session : ne pas la redémarrer.
+            if (!(await this.#claimHost(id))) {
+
+                this.#showElsewhere(id);
+
+                return;
+            }
+
             // Ajouter le Session ID dans l'adresse.
             history.replaceState(null, "", `?session=${id}`);
             keepSessionInLinks(document, id);
@@ -995,7 +1010,24 @@ class LaunchPage {
         console.log("[Lancement] Connexion au réseau PeerJS.");
 
         // Démarrer l'hôte.
-        await hostSession(id);
+        // Juste après une actualisation, le serveur garde l'identifiant quelques secondes.
+        for (let attempt = 1; ; attempt++) {
+
+            try {
+
+                await hostSession(id);
+
+                break;
+
+            } catch (error) {
+
+                if (error.code !== "SESSION_ID_TAKEN" || attempt >= 5) throw error;
+
+                console.warn("[Dashboard] Identifiant pas encore libéré, nouvel essai", attempt);
+
+                await new Promise(resolve => setTimeout(resolve, 3000));
+            }
+        }
 
         console.log("[Lancement] Hôte PeerJS démarré.");
 
@@ -1161,6 +1193,55 @@ class LaunchPage {
     /* =====================================================
        MAINTIEN ET CLÔTURE DE LA SESSION
     ===================================================== */
+
+    // Le verrou est libéré automatiquement quand l'onglet hôte se ferme.
+    async #claimHost(id) {
+
+        if (this.#hostLock || !navigator.locks) return true;
+
+        this.#hostLock = await new Promise(resolve => {
+
+            navigator.locks.request(`p2pve.host.${id}`, { ifAvailable: true }, lock => {
+
+                resolve(Boolean(lock));
+
+                // Promesse jamais résolue : le verrou dure autant que la page.
+                return lock ? new Promise(() => {}) : undefined;
+
+            }).catch(() => resolve(true));
+        });
+
+        return this.#hostLock;
+    }
+
+
+    #showElsewhere(id) {
+
+        console.log("[Dashboard] Session déjà démarrée dans un autre onglet :", id);
+
+        this.#setBusy(false);
+
+        $("sessionId").textContent = id;
+
+        $("launchCard").querySelector(".actions").style.display = "none";
+
+        $("tasks").style.display = "none";
+
+        this.#setState(T().elsewhere);
+
+        // Clôture faite dans l'onglet hôte : mettre cette page à jour.
+        window.addEventListener("storage", () => {
+
+            if (!this.#closed && this.#store.get(id)?.status === "close") this.#showClosed();
+        });
+
+        // Onglet hôte fermé : recharger pour reprendre la session ici.
+        navigator.locks.request(`p2pve.host.${id}`, () => {}).then(() => {
+
+            if (!this.#closed) location.reload();
+        });
+    }
+
 
     #keepAlive(event) {
 

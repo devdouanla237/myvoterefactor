@@ -134,7 +134,15 @@ export class SessionConnector {
             console.error("[SessionConnector] Échec du démarrage :", error);
 
             // En cas d'échec, fermer le réseau.
-           // this.#network.destroy();
+            // (NetworkManager.destroy() est désactivée : on libère le Peer ici
+            // pour qu'un nouvel essai soit possible.)
+            if (!(error instanceof SessionError && error.code === SESSION_ERRORS.HOST_ALREADY_STARTED)) {
+                const peer = this.#network.peer;
+                this.#network.peer = null;
+                this.#network.peerId = null;
+                peer?.destroy();
+                this.#network.clearServerTimer?.();
+            }
 
             this.#isHost = false;
 
