@@ -28,6 +28,7 @@ export class SessionNode {
     #sync = null;
     #gossip = null;
     #electionSync = null;
+    #stopClose = null;
 
     /**
      * @param {object} options
@@ -138,6 +139,16 @@ export class SessionNode {
         // BALLOT_BLOCK : les votes des autres nœuds entrent dans notre registre
         this.#gossip = new BlockGossip({ router: this.#router, ledger: this.#ledger }).start();
 
+        // CLOSE_ELECTION : seul l'hôte peut clore le registre d'un électeur
+        if (!isHost) {
+            this.#stopClose = this.#router.registerHandler(
+                MESSAGE_TYPES.CLOSE_ELECTION,
+                (message, { from }) => {
+                    if (from === hostId) this.#ledger.close(message.payload.finalLength);
+                }
+            );
+        }
+
         // ELECTION_REQUEST / ELECTION_INFO : à ajouter à router.js (étape 3).
         // D'ici là, on ignore ce module au lieu de planter.
         if (MESSAGE_TYPES.ELECTION_REQUEST && MESSAGE_TYPES.ELECTION_INFO) {
@@ -166,6 +177,8 @@ export class SessionNode {
         this.#detachPersistence = null;
         this.#electionSync?.stop();
         this.#gossip?.stop();
+        this.#stopClose?.();
+        this.#stopClose = null;
         this.#sync?.stop();
         this.#reconnector?.stop();
         this.#mesh?.stop();
